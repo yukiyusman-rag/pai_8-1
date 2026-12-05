@@ -1,0 +1,2529 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Latihan Interaktif ASAS — PAI & Budi Pekerti Kelas VIII</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            arabic: ['"Amiri"', '"Traditional Arabic"', '"Scheherazade New"', 'serif']
+          },
+          colors: {
+            emerald: {
+              50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0', 300: '#6ee7b7',
+              400: '#34d399', 500: '#10b981', 600: '#059669', 700: '#047857',
+              800: '#065f46', 900: '#064e3b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter & Amiri (for crisp Arabic diacritics) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    .arab-text {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      direction: rtl;
+      line-height: 2.15;
+      letter-spacing: 0;
+    }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide { animation: fadeSlide 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Top Navigation & Utility Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand & Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">Latihan Interaktif ASAS — PAI & Budi Pekerti</h1>
+              <span class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-100 text-emerald-800 rounded-full">Kelas VIII • Gasal</span>
+            </div>
+            <p class="text-xs text-slate-500 hidden sm:block">Kurikulum Merdeka • Bank Soal LKS Bab 1–5 + Simulasi Ujian & Penilai Esai AI</p>
+          </div>
+        </div>
+
+        <!-- Utility Buttons -->
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <button onclick="openTutorDrawer()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+            <span>✨</span><span>Tutor AI</span>
+          </button>
+          <button onclick="openApiModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition" title="Pengaturan Gemini API Key">
+            <span>⚙️</span><span class="hidden md:inline">API Key</span>
+            <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          </button>
+          <button onclick="copyFullHtml()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition" title="Salin seluruh kode HTML">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span class="hidden sm:inline">Copy HTML</span>
+          </button>
+          <button onclick="downloadHtmlFile()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition" title="Unduh index.html">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span class="hidden sm:inline">Unduh index.html</span>
+          </button>
+          <button onclick="openResetModal()" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition" title="Reset Progres">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span class="hidden lg:inline">Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Chapter Filter Bar -->
+      <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Mode Toggle -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
+          <button id="btn-mode-practice" onclick="switchMode('practice')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">
+            📖 Mode Latihan (Bank LKS)
+          </button>
+          <button id="btn-mode-exam" onclick="switchMode('exam')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">
+            ⏱️ Mode Simulasi Ujian (60 Menit)
+          </button>
+        </div>
+
+        <!-- Chapter & Type Filters -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="chapter-filter" onchange="changeChapterFilter(this.value)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">Semua Bab (Bab 1 – 5)</option>
+            <option value="1">Bab 1: Melestarikan Alam (Al-Qur'an & Tajwid)</option>
+            <option value="2">Bab 2: Iman kepada Kitab Allah & Toleransi</option>
+            <option value="3">Bab 3: Pribadi Berintegritas (Amanah & Jujur)</option>
+            <option value="4">Bab 4: Salat Gerhana, Istiska & Jenazah</option>
+            <option value="5">Bab 5: Keemasan Daulah Abbasiyah</option>
+          </select>
+
+          <select id="type-filter" onchange="changeTypeFilter(this.value)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">Semua Bentuk (50 Soal)</option>
+            <option value="pg">Pilihan Ganda (40)</option>
+            <option value="isian">Isian Singkat (5)</option>
+            <option value="esai">Uraian / Esai (5)</option>
+          </select>
+        </div>
+
+        <!-- Timer / Score Status Pill -->
+        <div id="status-pill-area" class="flex items-center gap-2"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <!-- Exam Results Summary View (Hidden unless exam submitted) -->
+    <section id="exam-results-section" class="hidden mb-6 animate-fade-slide"></section>
+
+    <!-- Active Question Workspace Grid -->
+    <div id="quiz-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left/Main Column: Question Card -->
+      <div class="lg:col-span-8 flex flex-col gap-4">
+        <div id="question-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 transition">
+          <!-- Question content injected dynamically -->
+        </div>
+
+        <!-- Bottom Prev/Next Navigation -->
+        <div class="flex items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+          <button id="btn-prev" onclick="navigateQuestion(-1)" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none transition">
+            <span>←</span><span>Sebelumnya</span>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-flag" onclick="toggleFlagCurrent()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition">
+              <span>🚩</span><span class="hidden sm:inline">Tandai Ragu</span>
+            </button>
+            <button id="btn-submit-exam" onclick="openExamSubmitModal()" class="hidden inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
+              <span>✅</span><span>Selesai & Kumpulkan Ujian</span>
+            </button>
+          </div>
+
+          <button id="btn-next" onclick="navigateQuestion(1)" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40 disabled:pointer-events-none transition">
+            <span>Selanjutnya</span><span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Column: Question Navigator & Progress Overview -->
+      <aside class="lg:col-span-4 flex flex-col gap-4 lg:sticky lg:top-32">
+        <!-- Progress Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Progres Pengerjaan</span>
+            <span id="progress-fraction" class="text-xs font-extrabold text-emerald-700">0 / 50 Soal</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-3">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div id="legend-area" class="flex flex-wrap gap-3 text-[11px] text-slate-600"></div>
+        </div>
+
+        <!-- Number Grid Navigator -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600">Navigasi Nomor Soal</h2>
+            <span id="filter-badge" class="text-[11px] font-medium text-slate-400">Menampilkan 50 soal</span>
+          </div>
+          <div id="question-grid" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-1.5 max-h-80 overflow-y-auto pr-1 custom-scrollbar"></div>
+        </div>
+
+        <!-- Ringkasan Pemetaan Bab LKS -->
+        <div class="bg-gradient-to-br from-slate-800 to-slate-900 text-white rounded-2xl p-4 shadow-sm">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300 mb-2">Peta Konsep ASAS Semester Gasal</h3>
+          <ul class="space-y-1.5 text-xs text-slate-300">
+            <li><strong class="text-white">Bab 1:</strong> QS. ar-Rūm: 41, Ibrāhīm: 32, az-Zukhruf: 13, Lam Jalalah & Ra</li>
+            <li><strong class="text-white">Bab 2:</strong> Iman Kitab Allah, Suhuf, Cinta Al-Qur'an & Toleransi</li>
+            <li><strong class="text-white">Bab 3:</strong> Integritas Amanah (3 Cakupan) & Jujur (Ṣiddīq)</li>
+            <li><strong class="text-white">Bab 4:</strong> Salat Gerhana, Istiska, Jenazah & Adab Takziah</li>
+            <li><strong class="text-white">Bab 5:</strong> Daulah Abbasiyah, Kota Bagdad & Bait al-Hikmah</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Modal: Pengaturan Gemini API Key -->
+  <div id="api-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 animate-fade-slide">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">⚙️</span>
+          <h3 class="text-base font-extrabold text-slate-900">Pengaturan Gemini API Key</h3>
+        </div>
+        <button onclick="closeApiModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+      <div class="mt-4 space-y-3 text-xs sm:text-sm text-slate-600">
+        <p>Aplikasi sudah terhubung otomatis dengan <strong>Default Gemini API Key bawaan</strong> untuk <strong>Penilaian Semantik Esai AI</strong> dan <strong>Tutor AI</strong>. Anda juga dapat mengganti dengan API Key pribadi atau mengembalikannya ke pengaturan bawaan.</p>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Gemini API Key (Aktif Otomatis &amp; Disimpan Lokal)</label>
+          <div class="relative flex items-center">
+            <input id="api-key-input" type="password" placeholder="Masukkan Gemini API Key..." class="w-full pr-20 pl-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="button" onclick="toggleApiKeyVisibility()" class="absolute right-2 px-2.5 py-1 text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200">Lihat</button>
+          </div>
+        </div>
+        <div id="api-test-result" class="hidden p-3 rounded-xl text-xs border"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+          <button onclick="testGeminiConnection()" id="btn-test-api" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+            🔌 Tes Koneksi API Key
+          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="resetToDefaultApiKey()" class="px-3 py-2 rounded-xl text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition">Reset ke Default</button>
+            <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">Simpan Pengaturan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Konfirmasi Reset Progres -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-slate-200 animate-fade-slide">
+      <h3 class="text-base font-extrabold text-slate-900 mb-2">Reset Progres Pengerjaan?</h3>
+      <p class="text-xs sm:text-sm text-slate-600 mb-4">Tindakan ini akan menghapus seluruh jawaban, penilaian, dan timer pada mode yang sedang aktif (<strong><span id="reset-mode-label">Mode Latihan</span></strong>). Pengaturan API Key Anda tetap aman.</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Batal</button>
+        <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">Ya, Reset Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Konfirmasi Kumpulkan Ujian -->
+  <div id="submit-exam-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-slate-200 animate-fade-slide">
+      <h3 class="text-base font-extrabold text-slate-900 mb-2">Kumpulkan Simulasi Ujian?</h3>
+      <p id="submit-exam-summary" class="text-xs sm:text-sm text-slate-600 mb-4"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeExamSubmitModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Lanjut Mengerjakan</button>
+        <button onclick="finishExamSimulation()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">Selesai & Lihat Nilai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-over Drawer: Tutor AI -->
+  <div id="tutor-drawer" class="fixed inset-0 z-50 hidden justify-end bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl border-l border-slate-200 animate-fade-slide">
+      <div class="p-4 bg-gradient-to-r from-indigo-600 to-violet-700 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold flex items-center gap-1.5"><span>✨</span><span>Tutor AI PAI Kelas VIII</span></h3>
+          <p id="tutor-context-label" class="text-[11px] text-indigo-100 mt-0.5">Terhubung dengan Soal #1</p>
+        </div>
+        <button onclick="closeTutorDrawer()" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs">✕</button>
+      </div>
+
+      <!-- Quick Prompts -->
+      <div class="p-3 bg-indigo-50/70 border-b border-indigo-100">
+        <p class="text-[11px] font-bold text-indigo-900 mb-1.5">Pertanyaan Cepat Kontekstual:</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="sendQuickTutorPrompt('Jelaskan soal dan konsep ini dengan analogi sederhana sehari-hari.')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">💡 Analogi sederhana</button>
+          <button onclick="sendQuickTutorPrompt('Evaluasi jawaban saya saat ini. Jika belum tepat atau kurang lengkap, jelaskan alasannya!')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">🔍 Evaluasi jawaban saya</button>
+          <button onclick="sendQuickTutorPrompt('Jelaskan hukum tajwid, arti per kata ayat/hadis, atau dalil terkait soal ini.')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">📖 Bedah dalil & tajwid</button>
+          <button onclick="sendQuickTutorPrompt('Berikan 1 contoh soal/kasus serupa beserta pembahasannya untuk latihan tambahan.')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">📝 Contoh kasus serupa</button>
+        </div>
+      </div>
+
+      <!-- Chat Messages -->
+      <div id="tutor-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs sm:text-sm custom-scrollbar bg-slate-50">
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 text-slate-700 shadow-xs">
+          Assalamu'alaikum! Saya <strong>Tutor AI PAI</strong>. Saya otomatis membaca soal, teks stimulus, serta jawaban yang sedang Anda kerjakan. Silakan pilih tombol pertanyaan cepat di atas atau tulis pertanyaan Anda di bawah!
+        </div>
+      </div>
+
+      <!-- Input Box -->
+      <form onsubmit="handleTutorFormSubmit(event)" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+        <input id="tutor-input" type="text" placeholder="Tanyakan materi atau pembahasan soal ini..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button type="submit" id="btn-tutor-send" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition">Kirim</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Application Logic & Complete Question Banks -->
+  <script>
+    // =========================================================================
+    // 1. INLINE SVG STIMULUS LIBRARY (100% Self-Contained Visuals)
+    // =========================================================================
+    const SVG_ASSETS = {
+      baghdadMap: `
+        <div class="my-3 p-3 bg-amber-50/70 border border-amber-200 rounded-xl">
+          <p class="text-xs font-bold text-amber-900 mb-2 text-center">Skema Tata Kota Bundar Bagdad (Madīnat al-Salām) Era Khalifah al-Mansur</p>
+          <svg viewBox="0 0 420 230" class="w-full max-w-md mx-auto h-auto" role="img" aria-label="Tata Kota Bundar Bagdad">
+            <rect x="0" y="0" width="420" height="230" rx="12" fill="#fffbeb"/>
+            <!-- Sungai Tigris -->
+            <path d="M 355 0 Q 335 115 365 230" stroke="#38bdf8" stroke-width="18" fill="none" opacity="0.55"/>
+            <text x="366" y="32" font-size="9" fill="#0369a1" font-weight="bold">Sungai Tigris</text>
+            <!-- Parit & Tembok Luar -->
+            <circle cx="185" cy="115" r="96" fill="#fef3c7" stroke="#b45309" stroke-width="3" stroke-dasharray="5,3"/>
+            <circle cx="185" cy="115" r="84" fill="#fde68a" stroke="#92400e" stroke-width="2.5"/>
+            <!-- 4 Gerbang Utama -->
+            <line x1="185" y1="19" x2="185" y2="211" stroke="#78350f" stroke-width="3"/>
+            <line x1="89" y1="115" x2="281" y2="115" stroke="#78350f" stroke-width="3"/>
+            <!-- Pusat Kota: Istana & Masjid Jami al-Mansur -->
+            <circle cx="185" cy="115" r="34" fill="#059669" stroke="#064e3b" stroke-width="2"/>
+            <text x="185" y="110" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="bold">Istana &amp; Masjid</text>
+            <text x="185" y="122" font-size="8" fill="#d1fae5" text-anchor="middle">Jāmi' al-Manṣūr</text>
+            <!-- Label 4 Kawasan -->
+            <text x="148" y="82" font-size="8" fill="#78350f" text-anchor="middle" font-weight="bold">Kawasan I</text>
+            <text x="222" y="82" font-size="8" fill="#78350f" text-anchor="middle" font-weight="bold">Kawasan II</text>
+            <text x="148" y="152" font-size="8" fill="#78350f" text-anchor="middle" font-weight="bold">Kawasan III</text>
+            <text x="222" y="152" font-size="8" fill="#78350f" text-anchor="middle" font-weight="bold">Kawasan IV</text>
+            <!-- Label Gerbang -->
+            <rect x="150" y="4" width="70" height="14" rx="4" fill="#92400e"/>
+            <text x="185" y="14" font-size="8" fill="#fff" text-anchor="middle">Gerbang Syam</text>
+            <rect x="145" y="212" width="80" height="14" rx="4" fill="#92400e"/>
+            <text x="185" y="222" font-size="8" fill="#fff" text-anchor="middle">Gerbang Kufah</text>
+            <text x="48" y="118" font-size="8" fill="#92400e" text-anchor="middle" font-weight="bold">Gerbang Anbar</text>
+            <text x="315" y="118" font-size="8" fill="#92400e" text-anchor="middle" font-weight="bold">Gerbang Basrah</text>
+          </svg>
+        </div>
+      `,
+      solarEclipse: `
+        <div class="my-3 p-3 bg-slate-900 text-white border border-slate-700 rounded-xl">
+          <p class="text-xs font-bold text-amber-300 mb-2 text-center">Ilustrasi Posisi Benda Langit Saat Terjadi Gerhana</p>
+          <svg viewBox="0 0 420 150" class="w-full max-w-md mx-auto h-auto" role="img" aria-label="Ilustrasi Gerhana Matahari">
+            <rect x="0" y="0" width="420" height="150" rx="10" fill="#0f172a"/>
+            <!-- Matahari -->
+            <circle cx="65" cy="75" r="34" fill="#f59e0b"/>
+            <circle cx="65" cy="75" r="40" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <text x="65" y="132" font-size="10" fill="#fde68a" text-anchor="middle" font-weight="bold">Matahari</text>
+            <!-- Kerucut Bayangan Umbra -->
+            <polygon points="65,41 215,63 215,87 65,109" fill="#fef08a" opacity="0.14"/>
+            <polygon points="215,63 345,75 215,87" fill="#020617" opacity="0.85"/>
+            <!-- Bulan di Tengah -->
+            <circle cx="215" cy="75" r="12" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.5"/>
+            <text x="215" y="132" font-size="10" fill="#cbd5e1" text-anchor="middle" font-weight="bold">Bulan</text>
+            <!-- Bumi -->
+            <circle cx="345" cy="75" r="22" fill="#2563eb" stroke="#60a5fa" stroke-width="2"/>
+            <path d="M 335 65 Q 345 70 352 62 Q 358 75 347 85 Q 336 82 335 65 Z" fill="#10b981"/>
+            <text x="345" y="132" font-size="10" fill="#93c5fd" text-anchor="middle" font-weight="bold">Bumi</text>
+            <text x="280" y="45" font-size="9" fill="#f87171" text-anchor="middle">Bayangan Umbra</text>
+          </svg>
+        </div>
+      `,
+      lunarEclipse: `
+        <div class="my-3 p-3 bg-slate-900 text-white border border-slate-700 rounded-xl">
+          <p class="text-xs font-bold text-sky-300 mb-2 text-center">Ilustrasi Posisi Benda Langit (Bumi di Antara Matahari dan Bulan)</p>
+          <svg viewBox="0 0 420 150" class="w-full max-w-md mx-auto h-auto" role="img" aria-label="Ilustrasi Gerhana Bulan">
+            <rect x="0" y="0" width="420" height="150" rx="10" fill="#0f172a"/>
+            <!-- Matahari -->
+            <circle cx="65" cy="75" r="34" fill="#f59e0b"/>
+            <text x="65" y="132" font-size="10" fill="#fde68a" text-anchor="middle" font-weight="bold">Matahari</text>
+            <!-- Bumi di Tengah -->
+            <circle cx="215" cy="75" r="22" fill="#2563eb" stroke="#60a5fa" stroke-width="2"/>
+            <path d="M 206 66 Q 216 70 223 63 Q 228 75 217 85 Z" fill="#10b981"/>
+            <text x="215" y="132" font-size="10" fill="#93c5fd" text-anchor="middle" font-weight="bold">Bumi</text>
+            <!-- Bayangan Bumi -->
+            <polygon points="215,53 365,67 365,83 215,97" fill="#020617" opacity="0.85"/>
+            <!-- Bulan di Dalam Bayangan -->
+            <circle cx="335" cy="75" r="11" fill="#64748b" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="335" y="132" font-size="10" fill="#cbd5e1" text-anchor="middle" font-weight="bold">Bulan</text>
+          </svg>
+        </div>
+      `,
+      jenazahPosition: `
+        <div class="my-3 p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl">
+          <p class="text-xs font-bold text-emerald-900 mb-2 text-center">Denah Posisi Imam Saat Menyalati Jenazah Perempuan</p>
+          <svg viewBox="0 0 420 130" class="w-full max-w-md mx-auto h-auto" role="img" aria-label="Posisi Imam Salat Jenazah">
+            <rect x="0" y="0" width="420" height="130" rx="10" fill="#ecfdf5"/>
+            <!-- Arah Kiblat -->
+            <text x="35" y="68" font-size="10" fill="#065f46" font-weight="bold">← KIBLAT</text>
+            <!-- Keranda Jenazah (Utara-Selatan) -->
+            <rect x="115" y="20" width="36" height="90" rx="8" fill="#047857" stroke="#064e3b" stroke-width="2"/>
+            <text x="133" y="36" font-size="8" fill="#d1fae5" text-anchor="middle">Kepala</text>
+            <text x="133" y="68" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="bold">Tengah</text>
+            <text x="133" y="100" font-size="8" fill="#d1fae5" text-anchor="middle">Kaki</text>
+            <!-- Posisi Imam -->
+            <circle cx="195" cy="65" r="14" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+            <text x="195" y="68" font-size="8" fill="#fff" text-anchor="middle" font-weight="bold">IMAM</text>
+            <line x1="151" y1="65" x2="181" y2="65" stroke="#b45309" stroke-width="2" stroke-dasharray="3,2"/>
+            <!-- Makmum -->
+            <rect x="245" y="25" width="14" height="80" rx="4" fill="#10b981"/>
+            <rect x="275" y="25" width="14" height="80" rx="4" fill="#10b981"/>
+            <text x="267" y="118" font-size="9" fill="#065f46" text-anchor="middle" font-weight="bold">Saf Makmum (Min. 3 Saf)</text>
+          </svg>
+        </div>
+      `,
+      chartAbbasiyah: `
+        <div class="my-3 p-3 bg-white border border-slate-200 rounded-xl">
+          <p class="text-xs font-bold text-slate-700 mb-2 text-center">Grafik Perkembangan Jumlah Karya Terjemahan & Riset Ilmiah di Bait al-Hikmah (Ilustrasi Studi)</p>
+          <div class="relative h-48 w-full">
+            <canvas class="inline-stimulus-chart" data-chart-type="abbasiyah"></canvas>
+          </div>
+        </div>
+      `,
+      chartLoveQuran: `
+        <div class="my-3 p-3 bg-white border border-slate-200 rounded-xl">
+          <p class="text-xs font-bold text-slate-700 mb-2 text-center">Survei Kebiasaan Interaksi Pelajar SMP dengan Al-Qur'an (Dalam %)</p>
+          <div class="relative h-48 w-full">
+            <canvas class="inline-stimulus-chart" data-chart-type="quran"></canvas>
+          </div>
+        </div>
+      `
+    };
+
+    // =========================================================================
+    // 2. DATASET 1: PRACTICE BANK (50 SOAL BERSUMBER DARI LKS LAMPIRAN)
+    //    40 Pilihan Ganda (8 per Bab) + 5 Isian Singkat + 5 Esai
+    // =========================================================================
+    const practiceBank = [
+      // ==================== BAB 1: PILIHAN GANDA (1-8) ====================
+      {
+        id: 'P01', bab: 1, subbab: 'Subbab A: Membaca & Memahami Isi Kandungan Al-Qur\'an', type: 'pg',
+        indicator: 'Disajikan kutipan ayat QS. ar-Rūm (30): 41 beserta lafalnya, peserta didik dapat menyimpulkan makna kandungan ayat tentang kerusakan alam akibat ulah manusia.',
+        theory: 'QS. ar-Rūm (30): 41 menegaskan bahwa telah tampak kerusakan di darat dan di laut disebabkan karena perbuatan tangan manusia (<em>bimā kasabat aidin-nās</em>), agar Allah merasakan kepada mereka sebagian akibat perbuatan mereka supaya mereka kembali ke jalan yang benar.',
+        stimulus: `<div class="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-center">
+          <p class="arab-text text-xl sm:text-2xl text-slate-900 font-bold">ظَهَرَ الْفَسَادُ فِي الْبَرِّ وَالْبَحْرِ بِمَا كَسَبَتْ أَيْدِي النَّاسِ لِيُذِيقَهُمْ بَعْضَ الَّذِي عَمِلُوا لَعَلَّهُمْ يَرْجِعُونَ</p>
+          <p class="text-[11px] text-emerald-800 mt-1 font-semibold">QS. ar-Rūm (30): 41</p>
+        </div>`,
+        question: 'Pernyataan yang paling sesuai dengan makna kutipan ayat di atas adalah ....',
+        options: [
+          'kerusakan di bumi terjadi akibat perbuatan tangan manusia sendiri',
+          'pencemaran lingkungan hanya berdampak pada ekosistem laut',
+          'daratan dan lautan diciptakan tanpa aturan keseimbangan alam',
+          'kerusakan ekosistem merupakan takdir mutlak yang tidak bisa dicegah'
+        ],
+        correct: 0,
+        explanations: [
+          'Benar! Lafal "بِمَا كَسَبَتْ أَيْدِي النَّاسِ" secara tegas menyatakan bahwa kerusakan di darat dan di laut disebabkan oleh perbuatan tangan manusia.',
+          'Kurang tepat. Ayat tersebut menyebut "فِي الْبَرِّ وَالْبَحْرِ" yang berarti meliputi daratan dan lautan sekaligus.',
+          'Salah. Allah menciptakan alam dengan keseimbangan, dan manusia merusaknya dengan keserakahan.',
+          'Salah. Ayat diakhiri dengan "لَعَلَّهُمْ يَرْجِعُونَ" (agar mereka kembali/bertobat memperbaiki kerusakan).'
+        ]
+      },
+      {
+        id: 'P02', bab: 1, subbab: 'Subbab A: Membaca & Memahami Isi Kandungan Al-Qur\'an', type: 'pg',
+        indicator: 'Disajikan daftar peristiwa kerusakan lingkungan dan sosial, peserta didik dapat mengidentifikasi contoh kerusakan alam sesuai kandungan QS. ar-Rūm (30): 41.',
+        theory: 'Kata <em>al-fasād</em> dalam QS. ar-Rūm (30): 41 mencakup kerusakan lingkungan fisik/alam (seperti banjir akibat sampah, tanah longsor akibat penggundulan hutan, dan polusi kebakaran hutan) yang dipicu oleh perilaku manusia.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm space-y-1">
+          <p class="font-bold text-slate-700 mb-1">Perhatikan peristiwa-peristiwa berikut!</p>
+          <p>(1) Banjir akibat luapan sungai karena banyak warga membuang sampah.</p>
+          <p>(2) Seorang pejabat melakukan tindak korupsi dana bencana alam.</p>
+          <p>(3) Banjir bandang menimpa rumah warga akibat penggundulan hutan.</p>
+          <p>(4) Kebakaran hutan menyebabkan polusi udara hingga ke negara tetangga.</p>
+          <p>(5) Perusakan fasilitas umum akibat tawuran pelajar di sebuah daerah.</p>
+        </div>`,
+        question: 'Dari lima contoh peristiwa tersebut, yang merupakan kerusakan alam ditunjukkan oleh nomor ....',
+        options: [
+          '(1), (2), dan (3)',
+          '(2), (4), dan (5)',
+          '(1), (3), dan (5)',
+          '(1), (3), dan (4)'
+        ],
+        correct: 3,
+        explanations: [
+          'Kurang tepat karena nomor (2) adalah pelanggaran hukum/amanah keuangan, bukan kerusakan fisik alam secara langsung.',
+          'Kurang tepat karena nomor (2) dan (5) berkaitan dengan pelanggaran sosial/hukum, bukan kerusakan alam.',
+          'Kurang tepat karena nomor (5) merupakan perusakan fasilitas umum akibat kenakalan remaja.',
+          'Benar! Nomor (1) banjir akibat sampah, (3) banjir bandang akibat gundulnya hutan, dan (4) kebakaran hutan/polusi adalah wujud nyata kerusakan alam.'
+        ]
+      },
+      {
+        id: 'P03', bab: 1, subbab: 'Subbab A: Membaca & Memahami Isi Kandungan Al-Qur\'an', type: 'pg',
+        indicator: 'Disajikan kutipan QS. Ibrāhīm (14): 32 tentang karunia Allah di alam semesta, peserta didik dapat menentukan terjemahan lafal yang tepat.',
+        theory: 'QS. Ibrāhīm (14): 32 menjelaskan nikmat Allah Swt. berupa penciptaan langit dan bumi, turunnya air hujan yang menumbuhkan buah-buahan, serta ditundukkannya bahtera/kapal (<em>wa sakhkhara lakumul-fulka</em>) agar berlayar di lautan dengan kehendak-Nya.',
+        stimulus: `<div class="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-center">
+          <p class="arab-text text-xl sm:text-2xl text-slate-900 font-bold">وَسَخَّرَ لَكُمُ الْفُلْكَ لِتَجْرِيَ فِي الْبَحْرِ بِأَمْرِهِ</p>
+          <p class="text-[11px] text-emerald-800 mt-1 font-semibold">Potongan QS. Ibrāhīm (14): 32</p>
+        </div>`,
+        question: 'Pernyataan yang merupakan makna dari kutipan ayat tersebut yaitu ....',
+        options: [
+          'Dia juga telah menundukkan kapal bagimu agar berlayar di lautan dengan kehendak-Nya',
+          'Dialah yang menciptakan langit dan bumi serta menurunkan air hujan dari langit',
+          'Dia mengeluarkan berbagai buah-buahan sebagai rezeki untukmu',
+          'Dia pun telah menundukkan sungai-sungai bagimu untuk pengairan'
+        ],
+        correct: 0,
+        explanations: [
+          'Benar! "الْفُلْكَ" bermakna kapal/bahtera dan "لِتَجْرِيَ فِي الْبَحْرِ بِأَمْرِهِ" bermakna agar berlayar di lautan dengan perintah/kehendak-Nya.',
+          'Salah. Itu adalah terjemahan bagian awal QS. Ibrāhīm (14): 32 (Allāhul-lażī khalaqas-samāwāti wal-arḍa...).',
+          'Salah. Itu adalah terjemahan lafal "fa akhraja bihī minaṡ-ṡamarāti rizqan lakum".',
+          'Salah. Itu adalah terjemahan lafal lanjutan ayat "wa sakhkhara lakumul-anhār".'
+        ]
+      },
+      {
+        id: 'P04', bab: 1, subbab: 'Subbab A: Membaca & Memahami Isi Kandungan Al-Qur\'an', type: 'pg',
+        indicator: 'Disajikan pernyataan mengenai nikmat hewan tunggangan/transportasi, peserta didik dapat menentukan kutipan ayat Al-Qur\'an (QS. az-Zukhruf [43]: 13) yang sesuai.',
+        theory: 'QS. az-Zukhruf (43): 13 mengajarkan kita untuk bersyukur ketika menaiki kendaraan atau hewan tunggangan (<em>litastawū ‘alā ẓuhūrihī ṡumma tażkurū ni‘mata rabbikum</em>).',
+        stimulus: `<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs sm:text-sm text-slate-700">
+          "Allah Swt. telah menundukkan/menjinakkan beberapa jenis binatang tertentu agar dapat dimanfaatkan oleh manusia sebagai sarana transportasi. Oleh karena itu, kita wajib bersyukur atas kemudahan yang Allah berikan tersebut."
+        </div>`,
+        question: 'Kutipan ayat yang sesuai dengan pernyataan tersebut adalah ....',
+        options: [
+          'اللَّهُ الَّذِي خَلَقَ السَّمَاوَاتِ وَالْأَرْضَ وَأَنْزَلَ مِنَ السَّمَاءِ مَاءً',
+          'ظَهَرَ الْفَسَادُ فِي الْبَرِّ وَالْبَحْرِ بِمَا كَسَبَتْ أَيْدِي النَّاسِ',
+          'لِتَسْتَوُوا عَلَىٰ ظُهُورِهِ ثُمَّ تَذْكُرُوا نِعْمَةَ رَبِّكُمْ إِذَا اسْتَوَيْتُمْ عَلَيْهِ',
+          'وَسَخَّرَ لَكُمُ الْفُلْكَ لِتَجْرِيَ فِي الْبَحْرِ بِأَمْرِهِ'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Ini adalah QS. Ibrāhīm (14): 32 tentang penciptaan langit, bumi, dan air hujan.',
+          'Salah. Ini adalah QS. ar-Rūm (30): 41 tentang kerusakan di darat dan laut.',
+          'Benar! Lafal "عَلَىٰ ظُهُورِهِ" (di atas punggung hewan tunggangan) dalam QS. az-Zukhruf (43): 13 berkaitan langsung dengan pemanfaatan hewan sebagai sarana transportasi.',
+          'Salah. Ini adalah QS. Ibrāhīm (14): 32 tentang kapal yang berlayar di lautan.'
+        ]
+      },
+      {
+        id: 'P05', bab: 1, subbab: 'Subbab B: Hukum Bacaan Lam Jalalah dan Ra', type: 'pg',
+        indicator: 'Disajikan empat contoh lafal mengandung lam jalalah, peserta didik dapat mengidentifikasi hukum bacaan lam jalalah tafkhim (tebal).',
+        theory: 'Hukum bacaan <strong>Lam Jalalah (لله)</strong> dibaca <strong>Tafkhim (tebal)</strong> apabila berada di awal kalimat (seperti <em>Allāhu</em>) atau didahului huruf berharakat <strong>fathah</strong> atau <strong>damah</strong>. Dibaca <strong>Tarqiq (tipis)</strong> apabila didahului huruf berharakat <strong>kasrah</strong> (seperti <em>Bismillāhi</em>).',
+        question: 'Contoh kutipan ayat yang mengandung lam jalalah dan dibaca tafkhim, yaitu ....',
+        options: [
+          'سُبْحَانَ الَّذِي',
+          'بِسْمِ اللَّهِ',
+          'اللَّهُ الَّذِي',
+          'وَالْأَرْضَ وَأَنْزَلَ'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Pada lafal ini tidak terdapat lafal jalalah (kata Allah).',
+          'Salah. Pada "بِسْمِ اللَّهِ", lam jalalah didahului harakat kasrah (mim kasrah), sehingga dibaca tarqiq (tipis).',
+          'Benar! Pada "اللَّهُ الَّذِي", lafal jalalah berada di awal kalimat (berharakat fathah), sehingga dibaca tafkhim (tebal).',
+          'Salah. Tidak mengandung lafal jalalah.'
+        ]
+      },
+      {
+        id: 'P06', bab: 1, subbab: 'Subbab B: Hukum Bacaan Lam Jalalah dan Ra', type: 'pg',
+        indicator: 'Disajikan empat potongan lafal Al-Qur\'an, peserta didik dapat mengklasifikasikan lafal yang mengandung hukum bacaan huruf ra tafkhim dan ra tarqiq.',
+        theory: 'Huruf <strong>Ra (ر)</strong> dibaca <strong>Tafkhim (tebal)</strong> jika berharakat fathah, fathatain, damah, damatain, atau sukun didahului fathah/damah (contoh: <em>ẓahara</em>, <em>wal-arḍa</em>). Dibaca <strong>Tarqiq (tipis)</strong> jika berharakat kasrah/kasratain atau sukun didahului kasrah (contoh: <em>wal-baḥri</em>, <em>rizqan</em>).',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl grid grid-cols-2 gap-2 text-center">
+          <div class="p-2 bg-white rounded-lg border border-slate-200"><span class="text-xs font-bold text-slate-500">(1)</span> <span class="arab-text text-xl font-bold">ظَهَرَ</span></div>
+          <div class="p-2 bg-white rounded-lg border border-slate-200"><span class="text-xs font-bold text-slate-500">(2)</span> <span class="arab-text text-xl font-bold">وَالْبَحْرِ</span></div>
+          <div class="p-2 bg-white rounded-lg border border-slate-200"><span class="text-xs font-bold text-slate-500">(3)</span> <span class="arab-text text-xl font-bold">وَالْأَرْضَ</span></div>
+          <div class="p-2 bg-white rounded-lg border border-slate-200"><span class="text-xs font-bold text-slate-500">(4)</span> <span class="arab-text text-xl font-bold">رِزْقًا</span></div>
+        </div>`,
+        question: 'Contoh huruf ra yang dibaca tafkhim terdapat pada potongan ayat nomor ....',
+        options: [
+          '(1) dan (2)',
+          '(1) dan (3)',
+          '(1) dan (4)',
+          '(2) dan (4)'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah. Nomor (2) "وَالْبَحْرِ" huruf ra berharakat kasrah sehingga dibaca tarqiq.',
+          'Benar! Nomor (1) "ظَهَرَ" (ra fathah) dan (3) "وَالْأَرْضَ" (ra sukun didahului fathah) keduanya dibaca tafkhim.',
+          'Salah. Nomor (4) "رِزْقًا" huruf ra berharakat kasrah sehingga dibaca tarqiq.',
+          'Salah. Keduanya adalah contoh bacaan ra tarqiq.'
+        ]
+      },
+      {
+        id: 'P07', bab: 1, subbab: 'Subbab B: Pesan Nabi Muhammad saw. tentang Kelestarian Alam', type: 'pg',
+        indicator: 'Disajikan hadis riwayat al-Bukhari dari Anas bin Malik tentang menanam tanaman, peserta didik dapat menentukan makna pesan kelestarian alam di dalamnya.',
+        theory: 'Dalam HR. al-Bukhari, Rasulullah saw. bersabda bahwa tidaklah seorang muslim menanam pohon atau menabur benih tanaman, lalu dimakan oleh burung, manusia, atau hewan ternak, melainkan hal itu menjadi sedekah baginya.',
+        stimulus: `<div class="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-center">
+          <p class="arab-text text-lg sm:text-xl text-slate-900 font-bold">مَا مِنْ مُسْلِمٍ يَغْرِسُ غَرْسًا أَوْ يَزْرَعُ زَرْعًا فَيَأْكُلُ مِنْهُ طَيْرٌ أَوْ إِنْسَانٌ أَوْ بَهِيمَةٌ إِلَّا كَانَ لَهُ بِهِ صَدَقَةٌ</p>
+          <p class="text-[11px] text-emerald-800 mt-1 font-semibold">(HR. al-Bukhari)</p>
+        </div>`,
+        question: 'Hadis Rasulullah saw. tersebut bermakna ....',
+        options: [
+          'pelestarian alam dengan cara mengelola sampah plastik',
+          'menjaga alam dengan menanam pohon bernilai ibadah sedekah',
+          'pohon hanya dapat tumbuh dengan baik karena air hujan',
+          'Rasulullah saw. melarang manusia memanfaatkan hasil hutan'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah. Hadis tersebut secara spesifik menyebut aktivitas menanam pohon/tanaman (yagrisu garsan au yazra\'u zar\'an).',
+          'Benar! Menanam pohon atau bercocok tanam yang manfaatnya dirasakan makhluk hidup lain bernilai pahala sedekah jariyah.',
+          'Salah. Bukan fokus utama pesan hadis tersebut.',
+          'Salah. Islam membolehkan pemanfaatan alam secara bijak dan berkelanjutan.'
+        ]
+      },
+      {
+        id: 'P08', bab: 1, subbab: 'Subbab A: Membaca & Memahami Isi Kandungan Al-Qur\'an', type: 'pg',
+        indicator: 'Disajikan lima pernyataan perilaku sehari-hari, peserta didik dapat menentukan upaya pelestarian alam yang tepat.',
+        theory: 'Upaya pelestarian alam meliputi mengurangi sampah plastik sekali pakai, mengurangi pupuk kimia berlebihan, membawa bekal/tumbler sendiri, serta menerapkan prinsip <em>3R (Reuse, Reduce, Recycle)</em>.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm space-y-1">
+          <p class="font-bold text-slate-700 mb-1">Perhatikan pernyataan-pernyataan berikut!</p>
+          <p>(1) Menggunakan kantong belanja sekali pakai.</p>
+          <p>(2) Mengurangi penggunaan pupuk kimia.</p>
+          <p>(3) Membawa bekal dan air minum dari rumah.</p>
+          <p>(4) Menerapkan prinsip <em>reuse, reduce, dan recycle</em>.</p>
+          <p>(5) Menggunakan kendaraan pribadi bermesin untuk jarak dekat.</p>
+        </div>`,
+        question: 'Upaya pelestarian alam ditunjukkan oleh nomor ....',
+        options: [
+          '(1), (2), dan (3)',
+          '(4), (5), dan (1)',
+          '(2), (3), dan (4)',
+          '(5), (1), dan (2)'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah karena nomor (1) kantong belanja sekali pakai justru menambah limbah plastik.',
+          'Salah karena nomor (1) dan (5) berdampak negatif bagi lingkungan.',
+          'Benar! Mengurangi pupuk kimia (2), membawa bekal sendiri (3), dan menerapkan 3R (4) adalah langkah nyata melestarikan alam.',
+          'Salah karena nomor (5) dan (1) mempercepat pencemaran.'
+        ]
+      },
+
+      // ==================== BAB 2: PILIHAN GANDA (9-16) ====================
+      {
+        id: 'P09', bab: 2, subbab: 'Subbab A: Iman kepada Kitab-Kitab Allah Swt.', type: 'pg',
+        indicator: 'Disajikan narasi pengertian beriman kepada kitab-kitab Allah tanpa merinci nama kitab dan rasul penerimanya, peserta didik dapat mengidentifikasi istilah iman ijmali.',
+        theory: 'Iman kepada kitab-kitab Allah dibagi menjadi dua: <strong>Iman Ijmali</strong> (meyakini secara global bahwa Allah menurunkan kitab-kitab kepada para rasul tanpa harus mengetahui nama kitab dan penerimanya secara rinci) dan <strong>Iman Tafsili</strong> (meyakini secara terperinci empat kitab beserta rasul penerimanya).',
+        question: 'Meyakini bahwa Allah Swt. telah menurunkan kitab-kitab kepada para Rasul-Nya tanpa harus mengetahui nama kitab dan Rasul penerimanya adalah beriman secara ....',
+        options: [
+          'tafsili',
+          'istilah',
+          'bahasa',
+          'ijmali'
+        ],
+        correct: 3,
+        explanations: [
+          'Salah. Iman tafsili adalah beriman secara terperinci (mengetahui nama 4 kitab dan rasul penerimanya).',
+          'Salah. Istilah merujuk pada definisi terminologis.',
+          'Salah. Bahasa merujuk pada arti etimologis.',
+          'Benar! Iman ijmali berarti beriman secara garis besar atau global.'
+        ]
+      },
+      {
+        id: 'P10', bab: 2, subbab: 'Subbab A: Iman kepada Kitab-Kitab Allah Swt.', type: 'pg',
+        indicator: 'Disajikan kutipan QS. Maryam (19): 30 beserta artinya, peserta didik dapat menentukan kitab suci (Injil) yang diberikan kepada Nabi Isa a.s.',
+        theory: 'Allah Swt. menurunkan 4 kitab suci: <strong>Taurat</strong> (Nabi Musa a.s.), <strong>Zabur</strong> (Nabi Dawud a.s.), <strong>Injil</strong> (Nabi Isa a.s.), dan <strong>Al-Qur\'an</strong> (Nabi Muhammad saw.).',
+        stimulus: `<div class="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-center">
+          <p class="arab-text text-xl sm:text-2xl text-slate-900 font-bold">قَالَ إِنِّي عَبْدُ اللَّهِ آتَانِيَ الْكِتَابَ وَجَعَلَنِي نَبِيًّا</p>
+          <p class="text-xs text-slate-700 mt-1 italic">Artinya: "Dia (Isa) berkata, 'Sesungguhnya aku hamba Allah, Dia memberiku Kitab dan menjadikan aku seorang Nabi.'" (QS. Maryam [19]: 30)</p>
+        </div>`,
+        question: 'Kitab yang dimaksud pada ayat tersebut yaitu ....',
+        options: [
+          'Al-Qur\'an',
+          'Taurat',
+          'Zabur',
+          'Injil'
+        ],
+        correct: 3,
+        explanations: [
+          'Salah. Al-Qur\'an diturunkan kepada Nabi Muhammad saw.',
+          'Salah. Taurat diturunkan kepada Nabi Musa a.s.',
+          'Salah. Zabur diturunkan kepada Nabi Dawud a.s.',
+          'Benar! Nabi Isa a.s. menerima kitab suci Injil sebagai petunjuk bagi Bani Israil.'
+        ]
+      },
+      {
+        id: 'P11', bab: 2, subbab: 'Subbab A: Iman kepada Kitab-Kitab Allah Swt.', type: 'pg',
+        indicator: 'Disajikan empat pernyataan tentang ajaran kitab suci dan suhuf, peserta didik dapat mengidentifikasi ajaran suhuf Nabi Musa a.s. dan Nabi Ibrahim a.s.',
+        theory: 'Suhuf Nabi Ibrahim a.s. dan Nabi Musa a.s. yang diabadikan dalam QS. an-Najm (53): 36–41 mengajarkan bahwa <strong>seseorang yang berdosa tidak akan memikul dosa orang lain</strong>, dan manusia hanya memperoleh apa yang telah diusahakannya.',
+        question: 'Di antara pernyataan berikut yang merupakan ajaran dari suhuf Nabi Musa a.s. dan Nabi Ibrahim a.s. adalah ....',
+        options: [
+          'manusia hanya terbatas menjalani takdir tanpa perlu ikhtiar',
+          'orang tua akan memikul seluruh dosa anak-anak yang dilahirkannya',
+          'kelak, setiap perbuatan manusia akan diperlihatkan kepadanya',
+          'Allah akan mengampuni orang-orang yang menyekutukan-Nya tanpa syarat'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Suhuf tersebut justru menekankan pentingnya usaha/ikhtiar manusia.',
+          'Salah. Dalam QS. an-Najm: 38 ditegaskan bahwa seseorang tidak memikul dosa orang lain.',
+          'Benar! Sesuai QS. an-Najm (53): 40 ("wa anna sa‘yahū saufa yurā"), kelak setiap usaha/perbuatan manusia akan diperlihatkan kepadanya.',
+          'Salah. Syirik merupakan dosa besar yang tidak diampuni jika pelakunya tidak bertobat sebelum wafat.'
+        ]
+      },
+      {
+        id: 'P12', bab: 2, subbab: 'Subbab A: Iman kepada Kitab-Kitab Allah Swt.', type: 'pg',
+        indicator: 'Disajikan empat ciri kitab suci, peserta didik dapat menentukan kitab suci (Zabur) yang sesuai dengan ciri-ciri tersebut.',
+        theory: 'Kitab <strong>Zabur</strong> diturunkan kepada Nabi Dawud a.s. dalam bahasa Qibti untuk Bani Israil, terdiri atas 150 nyanyian rohani (mazmur) yang berisi nasihat, hikmah, doa, zikir, dan pujian kepada Allah Swt. (tidak memuat syariat/hukum baru).',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm space-y-1">
+          <p class="font-bold text-slate-700 mb-1">Perhatikan pernyataan-pernyataan berikut!</p>
+          <p>(1) Diturunkan untuk Bani Israil.</p>
+          <p>(2) Terdiri dari 150 surah/nyanyian rohani.</p>
+          <p>(3) Berisi nasihat, hikmah, dan pujian kepada Allah Swt.</p>
+          <p>(4) Disampaikan oleh Nabi Dawud a.s.</p>
+        </div>`,
+        question: 'Berdasarkan pernyataan-pernyataan tersebut, kitab yang dimaksud adalah ....',
+        options: [
+          'Al-Qur\'an',
+          'Injil',
+          'Zabur',
+          'Taurat'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Al-Qur\'an terdiri atas 114 surah dan diturunkan kepada Nabi Muhammad saw.',
+          'Salah. Injil diturunkan kepada Nabi Isa a.s.',
+          'Benar! Keempat ciri tersebut adalah identitas kitab Zabur yang diturunkan kepada Nabi Dawud a.s.',
+          'Salah. Taurat diturunkan kepada Nabi Musa a.s. dan memuat hukum-hukum syariat (Ten Commandments).'
+        ]
+      },
+      {
+        id: 'P13', bab: 2, subbab: 'Subbab B: Tahapan dalam Mencintai Al-Qur\'an', type: 'pg',
+        indicator: 'Disajikan studi kasus perilaku pelajar dalam berinteraksi dengan Al-Qur\'an dan grafik survei, peserta didik dapat menentukan tahapan mencintai Al-Qur\'an tertinggi (mengamalkan).',
+        theory: 'Empat tahapan mencintai Al-Qur\'an dari yang terendah hingga tertinggi adalah: (1) <strong>Membaca</strong> dengan tartil, (2) <strong>Memahami</strong> arti dan terjemahannya, (3) <strong>Menadaburi</strong> (merenungi hikmah dan pesan mendalamnya), dan (4) <strong>Mengamalkan</strong> ajarannya dalam perilaku sehari-hari.',
+        stimulus: SVG_ASSETS.chartLoveQuran + `<div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs sm:text-sm text-slate-700 mt-2">
+          Di kelasnya, Hana ditunjuk menjadi bendahara kelas. Setiap hari Jumat Hana mengumpulkan infak, mencatat seluruh pemasukan dengan teliti, dan melaporkannya secara jujur kepada guru dan teman-temannya sesuai perintah amanah dalam Al-Qur'an.
+        </div>`,
+        question: 'Berdasarkan kisah di atas, kecintaan Hana terhadap Al-Qur\'an telah mencapai tingkat ....',
+        options: [
+          'membaca',
+          'memahami',
+          'menadaburi',
+          'mengamalkan'
+        ],
+        correct: 3,
+        explanations: [
+          'Salah. Membaca adalah tahap dasar melafalkan huruf-huruf Al-Qur\'an.',
+          'Salah. Memahami adalah tahap mengetahui arti terjemahan ayat.',
+          'Salah. Menadaburi adalah tahap merenungi makna dan hikmah ayat.',
+          'Benar! Hana menerapkan nilai kejujuran dan amanah Al-Qur\'an dalam tindakan nyata sebagai bendahara kelas, yang merupakan puncak tertinggi (mengamalkan).'
+        ]
+      },
+      {
+        id: 'P14', bab: 2, subbab: 'Subbab B: Tahapan dalam Mencintai Al-Qur\'an', type: 'pg',
+        indicator: 'Disajikan empat tahapan mencintai Al-Qur\'an secara acak, peserta didik dapat mengurutkannya dari tingkat terendah ke tingkat tertinggi.',
+        theory: 'Urutan hierarki mencintai Al-Qur\'an: Membaca → Memahami → Menadaburi → Mengamalkan.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm grid grid-cols-2 gap-1.5">
+          <p>(1) Mengamalkan</p>
+          <p>(2) Membaca</p>
+          <p>(3) Menadaburi</p>
+          <p>(4) Memahami</p>
+        </div>`,
+        question: 'Urutan tahapan mencintai Al-Qur\'an mulai dari tingkat terendah ke tingkat yang paling tinggi ditunjukkan oleh nomor ....',
+        options: [
+          '(1) - (2) - (3) - (4)',
+          '(2) - (3) - (4) - (1)',
+          '(2) - (4) - (1) - (3)',
+          '(2) - (4) - (3) - (1)'
+        ],
+        correct: 3,
+        explanations: [
+          'Salah karena menempatkan mengamalkan di awal.',
+          'Salah karena memahami harus dilakukan sebelum menadaburi.',
+          'Salah karena menadaburi dilakukan sebelum mengamalkan.',
+          'Benar! Urutan yang tepat adalah (2) Membaca, (4) Memahami, (3) Menadaburi, dan (1) Mengamalkan.'
+        ]
+      },
+      {
+        id: 'P15', bab: 2, subbab: 'Subbab C: Menjalin Hubungan Baik dengan Umat Beragama Lain', type: 'pg',
+        indicator: 'Disajikan studi kasus musyawarah penentuan jadwal kunjungan kelas yang bertepatan dengan hari raya umat agama lain, peserta didik dapat menentukan sikap kepemimpinan yang toleran.',
+        theory: 'Toleransi antarumat beragama (<em>tasāmuḥ</em>) diwujudkan dengan menghormati hak beribadah dan hari besar pemeluk agama lain dalam urusan sosial/muamalah tanpa mencampuradukkan akidah.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Kevin merupakan satu-satunya siswa yang beragama Nasrani di kelas Musa. Suatu ketika, guru sejarah mengajak Musa dan teman-teman melakukan kunjungan ke museum. Beliau meminta Musa memimpin diskusi untuk menetapkan hari kunjungan. Kebanyakan dari mereka sepakat memilih hari yang bertepatan dengan hari Natal. Kevin menolak usulan tersebut sebab bertepatan dengan hari raya agamanya.
+        </div>`,
+        question: 'Sebagai pemimpin diskusi, yang harus dilakukan Musa untuk menengahi perbedaan pendapat tersebut adalah ....',
+        options: [
+          'menerima usulan mayoritas karena hanya satu orang yang tidak setuju',
+          'menerima usulan mayoritas karena Kevin hanya siswa minoritas di kelas',
+          'menolak usulan mayoritas dan mengusulkan hari lain untuk menghargai Kevin',
+          'membatalkan seluruh rencana kunjungan museum secara sepihak'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Mengabaikan hak hari raya keagamaan teman minoritas bertentangan dengan nilai toleransi.',
+          'Salah. Setiap siswa memiliki hak yang sama untuk dihargai keyakinannya.',
+          'Benar! Mengusulkan hari lain agar seluruh siswa termasuk Kevin dapat ikut tanpa mengganggu ibadah hari rayanya adalah wujud toleransi sejati.',
+          'Salah. Membatalkan kegiatan bukan solusi bijak ketika tanggal kunjungan masih bisa digeser.'
+        ]
+      },
+      {
+        id: 'P16', bab: 2, subbab: 'Subbab C: Menjalin Hubungan Baik dengan Umat Beragama Lain', type: 'pg',
+        indicator: 'Disajikan kisah interaksi antarteman berbeda agama saat waktu ibadah tiba, peserta didik dapat mengevaluasi sikap toleransi yang sesuai batas syariat Islam.',
+        theory: 'Batas toleransi dalam Islam adalah menghormati dan mempersilakan pemeluk agama lain beribadah sesuai keyakinannya (<em>lakum dīnukum wa liya dīn</em>), namun seorang muslim tidak diperbolehkan mengikuti ritual ibadah agama lain.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Hasan dan Kevin membuat janji untuk pergi bermain pada hari Minggu. Saking antusiasnya, Kevin hampir lupa kalau harus pergi ke gereja untuk beribadah. Hasan pun mempersilakan Kevin pergi ke gereja terlebih dahulu. Kevin merasa tidak enak kalau harus menyuruh Hasan pulang lagi, sehingga ia mengajak Hasan turut masuk dan beribadah di gereja. Karena seorang muslim, Hasan menolaknya dengan sopan dan memilih menunggu di taman luar gereja.
+        </div>`,
+        question: 'Pendapat yang paling tepat atas cerita tersebut adalah ....',
+        options: [
+          'tindakan Kevin menyuruh Hasan beribadah sudah sangat tepat',
+          'tindakan Hasan menolak dengan sopan menyinggung persahabatan',
+          'Hasan adalah seorang pelajar muslim yang toleran sekaligus menjaga akidahnya',
+          'tidak mengapa jika Hasan ikut beribadah di gereja demi persahabatan'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Mengajak pemeluk agama lain mengikuti ritual ibadah berbeda melampaui batas toleransi.',
+          'Salah. Penolakan yang santun demi menjaga akidah tidak merusak persahabatan.',
+          'Benar! Hasan menghormati ibadah Kevin dengan mempersilakan dan menunggunya, namun tetap teguh menjaga akidahnya dengan tidak ikut ritual ibadah agama lain.',
+          'Salah. Dalam Islam, mengikuti ritual ibadah agama lain dilarang karena menyangkut akidah.'
+        ]
+      },
+
+      // ==================== BAB 3: PILIHAN GANDA (17-24) ====================
+      {
+        id: 'P17', bab: 3, subbab: 'Subbab A: Berperilaku Amanah dalam Kehidupan Sehari-hari', type: 'pg',
+        indicator: 'Disajikan kutipan QS. an-Nisā\' (4): 58, peserta didik dapat mengidentifikasi perintah berperilaku amanah.',
+        theory: 'QS. an-Nisā\' (4): 58 memerintahkan umat Islam untuk menyampaikan amanah kepada yang berhak menerimanya (<em>tu\'addul-amānāti ilā ahlihā</em>) dan menetapkan hukum dengan adil.',
+        stimulus: `<div class="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-center">
+          <p class="arab-text text-xl sm:text-2xl text-slate-900 font-bold">إِنَّ اللَّهَ يَأْمُرُكُمْ أَنْ تُؤَدُّوا الْأَمَانَاتِ إِلَىٰ أَهْلِهَا</p>
+          <p class="text-[11px] text-emerald-800 mt-1 font-semibold">QS. an-Nisā\' (4): 58</p>
+        </div>`,
+        question: 'Kutipan ayat tersebut merupakan dalil perintah berperilaku ....',
+        options: [
+          'jujur',
+          'adil',
+          'amanah',
+          'istikamah'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Dalil perintah jujur terdapat pada QS. at-Taubah (9): 119.',
+          'Salah. Lafal yang dikutip secara khusus menyebut "الْأَمَانَاتِ" (amanah-amanah).',
+          'Benar! "إِنَّ اللَّهَ يَأْمُرُكُمْ أَنْ تُؤَدُّوا الْأَمَانَاتِ إِلَىٰ أَهْلِهَا" artinya sesungguhnya Allah menyuruh kamu menyampaikan amanat kepada yang berhak menerimanya.',
+          'Salah. Istikamah bermakna teguh pendirian.'
+        ]
+      },
+      {
+        id: 'P18', bab: 3, subbab: 'Subbab A: Berperilaku Amanah dalam Kehidupan Sehari-hari', type: 'pg',
+        indicator: 'Disajikan narasi tanggung jawab pelajar dalam belajar dan beribadah, peserta didik dapat menentukan cakupan amanah kepada Allah Swt.',
+        theory: 'Cakupan amanah ada tiga: (1) <strong>Amanah kepada Allah Swt.</strong> (menjalankan salat, puasa, menuntut ilmu/beribadah dengan ikhlas), (2) <strong>Amanah kepada sesama manusia</strong> (menjaga titipan, rahasia, jabatan), dan (3) <strong>Amanah kepada diri sendiri</strong> (menjaga kesehatan, memanfaatkan waktu/bakat).',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Musa menyadari tugasnya sebagai seorang pelajar. Saat belajar dia selalu melakukannya dengan penuh tanggung jawab dan meniatkannya untuk beribadah kepada Allah Swt.
+        </div>`,
+        question: 'Perilaku Musa tersebut merupakan bentuk amanah terhadap ....',
+        options: [
+          'Allah Swt.',
+          'Al-Qur\'an',
+          'sesama manusia',
+          'diri sendiri'
+        ],
+        correct: 0,
+        explanations: [
+          'Benar! Karena Musa meniatkan tanggung jawab belajarnya sebagai bentuk ibadah dan ketaatan kepada perintah Allah Swt.',
+          'Salah. Al-Qur\'an adalah kitab suci pedoman hidup.',
+          'Salah. Konteks narasi menekankan niat ibadah kepada Allah Swt.',
+          'Salah. Meskipun belajar bermanfaat bagi diri sendiri, penekanan "meniatkannya untuk beribadah kepada Allah Swt." merujuk pada amanah kepada Allah.'
+        ]
+      },
+      {
+        id: 'P19', bab: 3, subbab: 'Subbab A: Berperilaku Amanah dalam Kehidupan Sehari-hari', type: 'pg',
+        indicator: 'Disajikan studi kasus penitipan keamanan rumah saat bepergian, peserta didik dapat mengidentifikasi contoh amanah kepada sesama manusia berbentuk nonmateri.',
+        theory: 'Amanah kepada sesama manusia terbagi menjadi dua: <strong>berbentuk materi</strong> (uang, barang titipan, utang) dan <strong>berbentuk nonmateri</strong> (menjaga rahasia, menjaga keamanan/kepercayaan, menjalankan jabatan seperti ketua kelas).',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Suatu hari, keluarga Hasan hendak ke luar kota untuk beberapa hari. Saat akan pergi, ayah Hasan berpamitan dan menitipkan keamanan rumah kepada keluarga Musa.
+        </div>`,
+        question: 'Peristiwa ini merupakan salah satu contoh penerapan ....',
+        options: [
+          'amanah kepada Allah Swt. berupa ibadah mahdah',
+          'amanah kepada sesama manusia dalam bentuk materi',
+          'amanah kepada sesama manusia dalam bentuk nonmateri',
+          'amanah kepada Allah Swt. berupa ibadah gairu mahdah'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Ibadah mahdah adalah ibadah ritual langsung kepada Allah seperti salat.',
+          'Salah. Keluarga Hasan tidak menyerahkan uang atau barang untuk disimpan, melainkan kepercayaan menjaga keamanan.',
+          'Benar! Kepercayaan menjaga keamanan rumah tetangga merupakan amanah antarsesama manusia dalam bentuk nonmateri.',
+          'Salah. Konteks utama soal adalah hubungan kepercayaan antartetangga (sesama manusia).'
+        ]
+      },
+      {
+        id: 'P20', bab: 3, subbab: 'Subbab A: Berperilaku Amanah dalam Kehidupan Sehari-hari', type: 'pg',
+        indicator: 'Disajikan studi kasus penerapan protokol kesehatan 3M sebagai ikhtiar menjaga kesehatan, peserta didik dapat mengidentifikasi contoh amanah terhadap diri sendiri.',
+        theory: 'Menjaga kesehatan jasmani dan rohani, beristirahat cukup, serta menghindari hal yang membahayakan tubuh merupakan wujud <strong>amanah kepada diri sendiri</strong>.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Selama masa wabah penyakit menular, Musa dan Hana disiplin melaksanakan 3M (memakai masker, menjaga jarak, dan mencuci tangan). Selain mematuhi anjuran pemerintah, Musa dan Hana berkeyakinan apa yang mereka lakukan merupakan bentuk ikhtiar dalam menjaga kesehatan tubuh.
+        </div>`,
+        question: 'Dalam hal ini, apa yang telah Musa dan Hana lakukan merupakan contoh pelaksanaan amanah kepada ....',
+        options: [
+          'Allah Swt.',
+          'Rasulullah saw.',
+          'sesama manusia',
+          'diri sendiri'
+        ],
+        correct: 3,
+        explanations: [
+          'Salah. Fokus utama narasi adalah ikhtiar menjaga kesehatan jasmani diri.',
+          'Salah. Tidak tepat sasaran konteks soal.',
+          'Salah. Meskipun berdampak baik bagi sekitar, narasi menekankan "ikhtiar dalam menjaga kesehatan".',
+          'Benar! Tubuh dan kesehatan adalah titipan Allah kepada setiap individu sehingga menjaganya adalah amanah kepada diri sendiri.'
+        ]
+      },
+      {
+        id: 'P21', bab: 3, subbab: 'Subbab B: Berperilaku Jujur dalam Kehidupan Sehari-hari', type: 'pg',
+        indicator: 'Disajikan kutipan QS. at-Taubah (9): 119, peserta didik dapat menentukan perilaku terpuji (jujur) yang diperintahkan dalam ayat tersebut.',
+        theory: 'QS. at-Taubah (9): 119 berbunyi: <em>"Yā ayyuhal-lażīna āmanuttaqullāha wa kūnū ma‘aṣ-ṣādiqīn"</em> (Wahai orang-orang yang beriman, bertakwalah kepada Allah, dan bersamalah kamu dengan orang-orang yang jujur/benar).',
+        stimulus: `<div class="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-center">
+          <p class="arab-text text-xl sm:text-2xl text-slate-900 font-bold">يَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللَّهَ وَكُونُوا مَعَ الصَّادِقِينَ</p>
+          <p class="text-[11px] text-emerald-800 mt-1 font-semibold">QS. at-Taubah (9): 119</p>
+        </div>`,
+        question: 'Kutipan ayat di atas merupakan dalil perintah berperilaku ....',
+        options: [
+          'amanah',
+          'istikamah',
+          'jujur',
+          'adil'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Dalil amanah adalah QS. an-Nisā\' (4): 58.',
+          'Salah. Tidak sesuai dengan kata kunci ayat.',
+          'Benar! Kata "الصَّادِقِينَ" (aṣ-ṣādiqīn) bermakna orang-orang yang jujur/benar.',
+          'Salah. Adil memiliki dalil tersendiri seperti QS. al-Mā\'idah: 8.'
+        ]
+      },
+      {
+        id: 'P22', bab: 3, subbab: 'Subbab B: Berperilaku Jujur dalam Kehidupan Sehari-hari', type: 'pg',
+        indicator: 'Disajikan potongan hadis tentang kejujuran dengan garis bawah pada lafal "الْبِرِّ", peserta didik dapat mengartikan lafal tersebut dengan benar.',
+        theory: 'Hadis riwayat Bukhari & Muslim: <em>"‘Alaikum biṣ-ṣidqi fa innaṣ-ṣidqa yahdī ilal-birri wa innal-birra yahdī ilal-jannah"</em> (Hendaklah kalian berlaku jujur, karena kejujuran membimbing kepada <strong>kebaikan [al-birr]</strong>, dan kebaikan membimbing ke surga).',
+        stimulus: `<div class="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-center">
+          <p class="arab-text text-xl sm:text-2xl text-slate-900 font-bold">عَلَيْكُمْ بِالصِّدْقِ فَإِنَّ الصِّدْقَ يَهْدِي إِلَى <u class="decoration-emerald-600 decoration-2 underline-offset-8">الْبِرِّ</u></p>
+        </div>`,
+        question: 'Lafal yang bergaris bawah pada hadis di atas artinya ....',
+        options: [
+          'kebahagiaan',
+          'kejujuran',
+          'kepercayaan',
+          'kebaikan'
+        ],
+        correct: 3,
+        explanations: [
+          'Salah. Kebahagiaan dalam bahasa Arab adalah as-sa‘ādah.',
+          'Salah. Kejujuran adalah arti dari lafal "الصِّدْقَ" (aṣ-ṣidq).',
+          'Salah. Kepercayaan adalah arti dari amanah.',
+          'Benar! Lafal "الْبِرِّ" (al-birr) bermakna kebaikan yang menyeluruh.'
+        ]
+      },
+      {
+        id: 'P23', bab: 3, subbab: 'Subbab B: Berperilaku Jujur dalam Kehidupan Sehari-hari', type: 'pg',
+        indicator: 'Disajikan kutipan artikel tentang pengertian berita bohong (hoaks), peserta didik dapat menentukan contoh perilaku yang termasuk penyebaran berita bohong.',
+        theory: 'Hoaks adalah informasi yang sesungguhnya tidak benar, tetapi dibuat seolah-olah benar untuk menimbulkan kepanikan atau kebingungan. Menuduh tanpa bukti/membuat kabar palsu termasuk perbuatan dusta yang dilarang Islam.',
+        stimulus: `<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <strong>Berita Bohong (Hoaks):</strong> Informasi yang sesungguhnya tidak benar, tetapi dibuat seolah-olah benar adanya. Tujuannya adalah membuat masyarakat merasa tidak aman, tidak nyaman, dan kebingungan sehingga mengambil keputusan yang salah.
+        </div>`,
+        question: 'Berdasarkan pengertian hoaks pada kutipan artikel tersebut, di antara contoh yang dapat dikategorikan sebagai penyebaran berita bohong adalah ....',
+        options: [
+          'hanya membaca berita dari surat kabar resmi yang bisa dipercaya',
+          'melaporkan teman sebagai penyontek tanpa bukti hanya karena ia mendapat nilai bagus',
+          'memastikan kebenaran berita terlebih dahulu sebelum membagikannya ke media sosial',
+          'tidak langsung percaya pada berita yang judulnya berlebihan dan tidak masuk akal'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah. Membaca sumber terpercaya adalah cara menghindari hoaks.',
+          'Benar! Menyebarkan tuduhan palsu tanpa fakta nyata termasuk menyebarkan kabar bohong (fitnah/hoaks).',
+          'Salah. Tabayyun (cek fakta) adalah sikap terpuji anti-hoaks.',
+          'Salah. Sikap kritis terhadap judul clickbait adalah cara menangkal hoaks.'
+        ]
+      },
+      {
+        id: 'P24', bab: 3, subbab: 'Subbab C: Hikmah Berperilaku Amanah dan Jujur', type: 'pg',
+        indicator: 'Disajikan empat pernyataan dampak perilaku jujur dan amanah, peserta didik dapat mengecualikan yang bukan manfaat sikap jujur dan amanah.',
+        theory: 'Hikmah perilaku jujur dan amanah: (1) Mempertebal keimanan, (2) Terhindar dari sifat munafik, (3) Mendapat kepercayaan dari banyak orang, (4) Memperoleh kebaikan dunia & akhirat, dan (5) Hidup tenang serta bahagia.',
+        question: 'Beberapa manfaat yang akan kita peroleh dengan bersikap jujur dan amanah adalah sebagai berikut, <em>kecuali</em> ....',
+        options: [
+          'terhindar dari sifat munafik',
+          'hidup bebas sesuka hati tanpa aturan',
+          'mendapat kepercayaan dari banyak orang',
+          'mempertebal keimanan kepada Allah Swt.'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah (ini termasuk manfaat jujur & amanah).',
+          'Benar (pengecualian)! Orang yang jujur dan amanah hidupnya terikat pada aturan kebenaran dan tanggung jawab, bukan bebas sesuka hati.',
+          'Salah (ini termasuk manfaat jujur & amanah).',
+          'Salah (ini termasuk manfaat jujur & amanah).'
+        ]
+      },
+
+      // ==================== BAB 4: PILIHAN GANDA (25-32) ====================
+      {
+        id: 'P25', bab: 4, subbab: 'Subbab A: Melaksanakan Salat Gerhana', type: 'pg',
+        indicator: 'Disajikan ilustrasi posisi benda langit dan narasi fenomena gerhana matahari cincin, peserta didik dapat menentukan makna ibadah salat gerhana.',
+        theory: 'Salat gerhana (<em>salat kusufain</em>: <em>kusuf</em> untuk gerhana matahari dan <em>khusuf</em> untuk gerhana bulan) hukumnya <strong>sunah muakad</strong>. Ibadah ini menjadi momentum untuk mengagungkan asma Allah dan mengingat kebesaran kekuasaan-Nya.',
+        stimulus: SVG_ASSETS.solarEclipse + `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 mt-2">
+          Suatu hari, terjadi fenomena gerhana matahari cincin di tempat Hana. Bersama umat muslim lainnya, Hana mengagungkan <em>asma'</em> Allah, melaksanakan salat gerhana berjamaah di masjid, dan bersedekah sesuai anjuran Nabi Muhammad saw.
+        </div>`,
+        question: 'Makna utama dari pelaksanaan ibadah salat gerhana tersebut yaitu ....',
+        options: [
+          'momentum untuk mengingat dan mengagungkan kekuasaan Allah Swt.',
+          'sekadar mengalihkan perhatian agar masyarakat tidak melihat gerhana',
+          'ritual magis supaya matahari segera muncul kembali',
+          'satu-satunya waktu yang diperbolehkan untuk bersedekah'
+        ],
+        correct: 0,
+        explanations: [
+          'Benar! Gerhana adalah tanda kebesaran Allah Swt. sehingga umat Islam dianjurkan memperbanyak zikir, istigfar, salat gerhana, dan sedekah.',
+          'Salah. Salat gerhana adalah ibadah sunah muakad yang memiliki dasar syariat, bukan sekadar pengalih perhatian.',
+          'Salah. Nabi Muhammad saw. meluruskan bahwa gerhana bukan terjadi karena kematian/kelahiran seseorang atau mantra manusia.',
+          'Salah. Bersedekah dianjurkan setiap waktu, dan lebih ditekankan lagi saat terjadi gerhana.'
+        ]
+      },
+      {
+        id: 'P26', bab: 4, subbab: 'Subbab A: Melaksanakan Salat Gerhana', type: 'pg',
+        indicator: 'Disajikan lima pernyataan tata cara salat sunah, peserta didik dapat mengidentifikasi ciri khusus pelaksanaan salat gerhana.',
+        theory: 'Tata cara salat gerhana: dilaksanakan <strong>2 rakaat</strong>, pada setiap rakaat melakukan <strong>2 kali berdiri membaca Al-Fatihah & surah panjang dan 2 kali rukuk</strong> (total 4 kali rukuk dan 4 kali sujud), serta diakhiri dengan <strong>khutbah</strong>.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm space-y-1">
+          <p class="font-bold text-slate-700 mb-1">Perhatikan pernyataan-pernyataan berikut!</p>
+          <p>(1) Dilaksanakan di tanah lapangan terbuka saja.</p>
+          <p>(2) Berjumlah dua rakaat.</p>
+          <p>(3) Berjumlah empat rakaat sekali salam.</p>
+          <p>(4) Melakukan rukuk empat kali dalam dua rakaat.</p>
+          <p>(5) Diakhiri dengan penyampaian khutbah.</p>
+        </div>`,
+        question: 'Pernyataan-pernyataan yang berhubungan dengan salat gerhana terdapat pada nomor ....',
+        options: [
+          '(1), (2), dan (3)',
+          '(1), (2), dan (4)',
+          '(2), (3), dan (4)',
+          '(2), (4), dan (5)'
+        ],
+        correct: 3,
+        explanations: [
+          'Salah. Salat gerhana utama dikerjakan berjamaah di masjid dan berjumlah 2 rakaat.',
+          'Salah karena nomor (1) adalah ciri utama salat istiska.',
+          'Salah karena nomor (3) keliru; salat gerhana berjumlah 2 rakaat.',
+          'Benar! Salat gerhana berjumlah 2 rakaat (2), melakukan 4 kali rukuk [2 kali tiap rakaat] (4), dan diakhiri khutbah (5).'
+        ]
+      },
+      {
+        id: 'P27', bab: 4, subbab: 'Subbab B: Melaksanakan Salat Istiska', type: 'pg',
+        indicator: 'Disajikan narasi bencana kekeringan di suatu desa, peserta didik dapat menentukan salat sunah (salat istiska) dan amalan pengiringnya.',
+        theory: '<strong>Salat Istiska</strong> adalah salat sunah muakad 2 rakaat untuk memohon diturunkannya hujan saat terjadi kemarau panjang/kekeringan. Amalan pengiring sebelum salat istiska meliputi: berpuasa 3 hari berturut-turut, memperbanyak istigfar dan sedekah, serta memakai pakaian sederhana (sehari-hari) penuh kerendahan hati.',
+        stimulus: `<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Desa Pak Qarun dilanda kekeringan panjang. Sungai dan sumur mengering, rumput dan tumbuhan gersang serta mati. Hewan ternak mulai kehabisan cadangan makanan. Atas inisiatif kepala desa, penduduk desa yang beragama muslim melaksanakan salat khusus memohon turunnya hujan di tanah lapang.
+        </div>`,
+        question: 'Berdasarkan narasi tersebut, salat yang dimaksud dan salah satu amalan pengiring sebelum pelaksanaannya adalah ....',
+        options: [
+          'salat kusuf; diiringi puasa empat hari berturut-turut',
+          'salat khusuf; diiringi mengenakan pakaian baru yang mewah',
+          'salat istiska; diiringi puasa tiga hari dan memperbanyak istigfar',
+          'salat jenazah; diiringi dengan empat kali rukuk'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Salat kusuf adalah salat gerhana matahari.',
+          'Salah. Salat khusuf adalah salat gerhana bulan, dan saat istiska justru dianjurkan memakai pakaian sederhana.',
+          'Benar! Salat memohon hujan disebut salat istiska, yang diiringi puasa 3 hari sebelum salat, istigfar, sedekah, dan pakaian sederhana.',
+          'Salah. Salat jenazah dikerjakan saat ada muslim yang wafat dan tanpa rukuk.'
+        ]
+      },
+      {
+        id: 'P28', bab: 4, subbab: 'Subbab C: Melaksanakan Salat Jenazah', type: 'pg',
+        indicator: 'Disajikan tabel urutan takbir salat jenazah dan bacaan doanya secara acak, peserta didik dapat menjodohkan urutan takbir dan bacaannya dengan tepat.',
+        theory: 'Urutan bacaan salat jenazah (4 takbir tanpa rukuk dan sujud): Takbir ke-1 membaca <strong>Surah al-Fātiḥah</strong>; Takbir ke-2 membaca <strong>Salawat Nabi</strong>; Takbir ke-3 membaca <strong>Doa khusus jenazah</strong> (<em>Allāhummagfir lahu...</em>); Takbir ke-4 membaca <strong>Doa penutup</strong> (<em>Allāhumma lā taḥrimnā ajrahu...</em>) lalu salam.',
+        stimulus: `<div class="overflow-x-auto my-2">
+          <table class="w-full text-xs border-collapse border border-slate-300 bg-white">
+            <thead class="bg-emerald-700 text-white">
+              <tr><th class="border border-slate-300 p-2">Urutan Takbir</th><th class="border border-slate-300 p-2">Bacaan Salat Jenazah</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="border border-slate-300 p-2 font-semibold">1. Takbir pertama</td><td class="border border-slate-300 p-2">A. Membaca salawat Nabi</td></tr>
+              <tr><td class="border border-slate-300 p-2 font-semibold">2. Takbir kedua</td><td class="border border-slate-300 p-2">B. Mendoakan jenazah</td></tr>
+              <tr><td class="border border-slate-300 p-2 font-semibold">3. Takbir ketiga</td><td class="border border-slate-300 p-2">C. Membaca Surah al-Fātiḥah</td></tr>
+              <tr><td class="border border-slate-300 p-2 font-semibold">4. Takbir keempat</td><td class="border border-slate-300 p-2">D. Membaca doa penutup sebelum salam</td></tr>
+            </tbody>
+          </table>
+        </div>`,
+        question: 'Urutan takbir dan bacaan doa yang benar yaitu ....',
+        options: [
+          '1A - 2B - 3C - 4D',
+          '1B - 2C - 3D - 4A',
+          '1C - 2A - 3B - 4D',
+          '1C - 2A - 3D - 4B'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Takbir pertama membaca Al-Fatihah (C), bukan salawat.',
+          'Salah. Mendoakan jenazah (B) dibaca setelah takbir ketiga.',
+          'Benar! 1-C (Al-Fatihah), 2-A (Salawat Nabi), 3-B (Mendoakan jenazah), 4-D (Doa penutup sebelum salam).',
+          'Salah. Urutan ke-3 dan ke-4 tertukar.'
+        ]
+      },
+      {
+        id: 'P29', bab: 4, subbab: 'Subbab C: Melaksanakan Salat Jenazah', type: 'pg',
+        indicator: 'Disajikan kutipan doa salat jenazah "Allāhummagfir lahu warḥamhu wa ‘āfihi wa‘fu ‘anhu", peserta didik dapat menentukan waktu pembacaannya (setelah takbir ketiga).',
+        theory: 'Setelah takbir ketiga pada salat jenazah, dibaca doa ampunan bagi jenazah: <em>Allāhummagfir lahu warḥamhu wa ‘āfihi wa‘fu ‘anhu</em> (untuk jenazah laki-laki) atau <em>lahā...</em> (untuk perempuan).',
+        stimulus: `<div class="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-center">
+          <p class="arab-text text-xl sm:text-2xl text-slate-900 font-bold">اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ وَعَافِهِ وَاعْفُ عَنْهُ</p>
+        </div>`,
+        question: 'Doa tersebut dibaca pada waktu ....',
+        options: [
+          'takbir pertama',
+          'setelah takbir kedua',
+          'setelah takbir ketiga',
+          'setelah takbir keempat'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Setelah takbir pertama membaca Surah al-Fātiḥah.',
+          'Salah. Setelah takbir kedua membaca salawat kepada Nabi Muhammad saw.',
+          'Benar! Doa memohonkan ampunan dan rahmat untuk jenazah dibaca setelah takbir ketiga.',
+          'Salah. Setelah takbir keempat membaca doa penutup (Allāhumma lā taḥrimnā ajrahu...).'
+        ]
+      },
+      {
+        id: 'P30', bab: 4, subbab: 'Subbab C: Melaksanakan Salat Jenazah', type: 'pg',
+        indicator: 'Disajikan kasus salat jenazah bagi kerabat yang wafat di luar negeri, peserta didik dapat menentukan hukum dan niat salat gaib.',
+        theory: 'Apabila seorang muslim wafat di tempat yang jauh dan tidak memungkinkan untuk dihadiri jenazahnya secara langsung, umat Islam disyariatkan melaksanakan <strong>salat gaib</strong> dengan tata cara yang sama seperti salat jenazah.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Salah satu keluarga Hasan yang tinggal di luar negeri meninggal dunia. Hasan dan keluarganya begitu sedih atas kabar tersebut. Karena berada di tempat jauh, mereka tidak mungkin takziah ke sana. Mereka melaksanakan salat jenazah berjamaah di rumah untuk mendoakan almarhum.
+        </div>`,
+        question: 'Berdasarkan cerita tersebut, hukum tindakan Hasan dan keluarganya adalah ....',
+        options: [
+          'tidak sah karena jenazah wajib berada tepat di depan imam',
+          'tidak boleh dilakukan karena hanya berlaku untuk tokoh negara',
+          'boleh dan sah dilakukan dengan niat salat gaib',
+          'haram dilakukan karena jaraknya melintasi batas negara'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Jika jenazah berada di tempat jauh/tidak hadir di hadapan jemaah, disyariatkan salat gaib.',
+          'Salah. Salat gaib boleh dilakukan untuk setiap muslim yang wafat di tempat jauh.',
+          'Benar! Salat jenazah tanpa kehadiran jasad di hadapan jemaah disebut salat gaib dan sah dilaksanakan.',
+          'Salah. Jarak geografis justru menjadi sebab disyariatkannya salat gaib.'
+        ]
+      },
+      {
+        id: 'P31', bab: 4, subbab: 'Subbab C: Melaksanakan Salat Jenazah', type: 'pg',
+        indicator: 'Disajikan denah posisi imam dan kasus menyalati jenazah perempuan, peserta didik dapat menentukan posisi berdiri imam yang tepat (sejajar bagian tengah/perut jenazah).',
+        theory: 'Posisi berdiri imam saat salat jenazah: jika jenazah <strong>laki-laki</strong>, imam berdiri sejajar dengan <strong>kepala</strong> jenazah; jika jenazah <strong>perempuan</strong>, imam berdiri sejajar dengan <strong>bagian tengah/perut</strong> jenazah.',
+        stimulus: SVG_ASSETS.jenazahPosition + `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 mt-2">
+          Pak Amin menjadi imam saat menyalati jenazah seorang nenek di kampungnya.
+        </div>`,
+        question: 'Posisi berdiri Pak Amin yang tepat saat menjadi imam menyalati jenazah perempuan tersebut yaitu ....',
+        options: [
+          'sejajar dengan bagian tengah jenazah',
+          'sejajar dengan kepala jenazah',
+          'sejajar dengan kaki jenazah',
+          'di sebelah barat keranda membelakangi kiblat'
+        ],
+        correct: 0,
+        explanations: [
+          'Benar! Untuk jenazah perempuan, imam berdiri sejajar dengan bagian tengah (perut/pinggul) jenazah.',
+          'Salah. Sejajar dengan kepala jenazah adalah posisi imam untuk jenazah laki-laki.',
+          'Salah. Imam tidak berdiri sejajar kaki jenazah.',
+          'Salah. Imam dan makmum wajib menghadap ke arah kiblat.'
+        ]
+      },
+      {
+        id: 'P32', bab: 4, subbab: 'Subbab D: Hikmah Salat Gerhana, Istiska, dan Jenazah', type: 'pg',
+        indicator: 'Disajikan narasi keterikatan rukun ibadah yang harus dikerjakan secara berurutan, peserta didik dapat menyimpulkan nilai karakter disiplin.',
+        theory: 'Tertib dalam menjalankan rukun-rukun salat gerhana, istiska, dan jenazah secara berurutan melatih sikap <strong>disiplin</strong> dalam mengikuti aturan serta menumbuhkan kepedulian sosial terhadap sesama.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Dalam setiap pelaksanaan ibadah ada rukun ibadah yang harus dijalankan secara tertib. Apabila rukun ditinggalkan atau tidak dilaksanakan secara berurutan, maka ibadah yang dilakukan menjadi tidak sah.
+        </div>`,
+        question: 'Nilai karakter utama yang dipelajari dari ketentuan tertib rukun ibadah pada narasi tersebut adalah ....',
+        options: [
+          'rendah hati',
+          'kesombongan',
+          'keberanian',
+          'disiplin'
+        ],
+        correct: 3,
+        explanations: [
+          'Salah. Rendah hati lebih tampak pada pakaian sederhana saat salat istiska.',
+          'Salah. Kesombongan adalah sifat tercela.',
+          'Salah. Tidak relevan dengan narasi ketaatan urutan rukun.',
+          'Benar! Ketaatan pada aturan dan urutan rukun ibadah melatih kedisiplinan diri.'
+        ]
+      },
+
+      // ==================== BAB 5: PILIHAN GANDA (33-40) ====================
+      {
+        id: 'P33', bab: 5, subbab: 'Subbab A: Mengenal Daulah Abbasiyah di Bagdad', type: 'pg',
+        indicator: 'Disajikan informasi silsilah pendiri Daulah Abbasiyah tahun 750 M, peserta didik dapat menentukan nama khalifah pendirinya (Abu al-Abbas as-Saffah).',
+        theory: 'Daulah Abbasiyah didirikan pada tahun 750 M (132 H) oleh <strong>Abu al-Abbas as-Saffah</strong>. Nama Abbasiyah dinisbatkan kepada paman termuda Rasulullah saw., yaitu <strong>Abbas bin Abdul Muthalib</strong>.',
+        question: 'Pendiri Daulah Abbasiyah pada tahun 750 M yang memiliki kedekatan nasab sebagai keturunan paman termuda Rasulullah saw. bernama ....',
+        options: [
+          'Harun ar-Rasyid',
+          'al-Ma\'mun',
+          'Abu al-Abbas as-Saffah',
+          'al-Mansur'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Harun ar-Rasyid adalah khalifah ke-5 yang membawa Daulah Abbasiyah ke puncak keemasan.',
+          'Salah. Al-Ma\'mun adalah khalifah ke-7 yang membesarkan Bait al-Hikmah.',
+          'Benar! Abu al-Abbas as-Saffah adalah pendiri sekaligus khalifah pertama Daulah Abbasiyah.',
+          'Salah. Abu Ja\'far al-Mansur adalah khalifah ke-2 yang memindahkan ibu kota ke Bagdad.'
+        ]
+      },
+      {
+        id: 'P34', bab: 5, subbab: 'Subbab A: Mengenal Daulah Abbasiyah di Bagdad', type: 'pg',
+        indicator: 'Disajikan skema tata kota bundar Bagdad dan empat pilihan pernyataan, peserta didik dapat mengidentifikasi fakta kemegahan Kota Bundar Bagdad.',
+        theory: 'Khalifah <strong>Abu Ja\'far al-Mansur</strong> memindahkan ibu kota ke <strong>Bagdad</strong> dan menjulukinya <em>Madīnat al-Salām</em> (Kota Perdamaian). Kota ini dirancang berbentuk <strong>bundar/lingkaran</strong> yang terbagi menjadi <strong>4 kawasan</strong> utama dengan 4 gerbang (Syam, Kufah, Basrah, Anbar), serta di tengahnya berdiri Istana al-Mansur dan Masjid Jāmi\' al-Manṣūr.',
+        stimulus: SVG_ASSETS.baghdadMap,
+        question: 'Berdasarkan skema tata kota di atas, pernyataan yang merupakan fakta tepat mengenai Kota Bundar Bagdad adalah ....',
+        options: [
+          'dibangun pada masa kepemimpinan Khalifah Harun ar-Rasyid',
+          'tata kota Bagdad berbentuk setengah lingkaran di barat Sungai Tigris',
+          'terbagi menjadi empat kawasan utama dengan pusat istana dan masjid jami',
+          'hanya penduduk beragama Islam yang diizinkan tinggal dan berkarya di dalamnya'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Kota Bagdad dibangun oleh Khalifah kedua, Abu Ja\'far al-Mansur (762 M).',
+          'Salah. Kota Bagdad berbentuk bundar/lingkaran penuh.',
+          'Benar! Kota Bundar Bagdad memiliki 4 gerbang dan terbagi menjadi 4 kawasan utama yang mengelilingi pusat pemerintahan dan Masjid Jami al-Mansur.',
+          'Salah. Bagdad sangat kosmopolitan dan menjamin kebebasan beragama bagi penduduk nonmuslim.'
+        ]
+      },
+      {
+        id: 'P35', bab: 5, subbab: 'Subbab B: Kejayaan Islam pada Masa Daulah Abbasiyah', type: 'pg',
+        indicator: 'Disajikan lima pernyataan fungsi lembaga ilmu pengetahuan, peserta didik dapat menentukan peran Bait al-Hikmah pada masa Daulah Abbasiyah.',
+        theory: '<strong>Bait al-Hikmah</strong> awalnya didirikan sebagai perpustakaan pribadi oleh Khalifah Harun ar-Rasyid, kemudian dikembangkan oleh Khalifah <strong>al-Ma\'mun</strong> menjadi lembaga pendidikan tinggi Islam, pusat penerjemahan buku-buku asing (Yunani, Persia, India), pusat riset astronomi/kedokteran, dan perpustakaan umum.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm space-y-1">
+          <p class="font-bold text-slate-700 mb-1">Perhatikan pernyataan-pernyataan berikut!</p>
+          <p>(1) Lembaga pendidikan tinggi Islam dan pusat riset.</p>
+          <p>(2) Tempat penyelenggaraan musyawarah militer.</p>
+          <p>(3) Tempat penerjemahan buku-buku ilmu pengetahuan.</p>
+          <p>(4) Pusat studi kedokteran dan perpustakaan besar.</p>
+          <p>(5) Pusat perdagangan tekstil internasional.</p>
+        </div>`,
+        question: 'Pernyataan-pernyataan yang benar mengenai Bait al-Hikmah ditunjukkan oleh nomor ....',
+        options: [
+          '(1), (2), dan (4)',
+          '(2), (3), dan (5)',
+          '(1), (3), dan (4)',
+          '(3), (4), dan (5)'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah karena nomor (2) bukan fungsi utama Bait al-Hikmah.',
+          'Salah karena nomor (2) dan (5) keliru.',
+          'Benar! Bait al-Hikmah berfungsi sebagai lembaga pendidikan tinggi (1), biro penerjemahan buku (3), serta pusat studi kedokteran & perpustakaan (4).',
+          'Salah karena nomor (5) pasar perdagangan bukan fungsi Bait al-Hikmah.'
+        ]
+      },
+      {
+        id: 'P36', bab: 5, subbab: 'Subbab B: Kejayaan Islam pada Masa Daulah Abbasiyah', type: 'pg',
+        indicator: 'Disajikan grafik perkembangan karya terjemahan dan narasi kebijakan Khalifah al-Ma\'mun terhadap penerjemah nonmuslim, peserta didik dapat menyimpulkan sikap toleransi ilmiah.',
+        theory: 'Khalifah al-Ma\'mun memuliakan para penerjemah tanpa membedakan agama mereka—seperti <strong>Hunain bin Ishaq</strong> (Kristen Nestorian) dan <strong>Tsabit bin Qurrah</strong> (kaum Sabi\'in)—bahkan memberi imbalan emas seberat buku yang diterjemahkan.',
+        stimulus: SVG_ASSETS.chartAbbasiyah + `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 mt-2">
+          Begitu cintanya terhadap ilmu pengetahuan, Khalifah al-Ma'mun menaruh perhatian besar terhadap penerjemahan buku. Beberapa penerjemah di Bait al-Hikmah merupakan nonmuslim. Selain gaji pokok, mereka mendapat imbalan emas seberat buku yang diterjemahkan.
+        </div>`,
+        question: 'Pandangan yang paling tepat terhadap kebijakan Khalifah al-Ma\'mun tersebut adalah ....',
+        options: [
+          'setuju, karena menunjukkan tingginya toleransi antarumat beragama dan penghargaan terhadap ilmu',
+          'kurang setuju, karena ilmuwan nonmuslim seharusnya tidak boleh masuk ke Bagdad',
+          'kurang setuju, karena hal tersebut merupakan pemborosan kas negara tanpa manfaat',
+          'tidak relevan karena gerakan penerjemahan menghambat kemajuan umat Islam'
+        ],
+        correct: 0,
+        explanations: [
+          'Benar! Kebijakan al-Ma\'mun mencerminkan toleransi beragama yang luhur sekaligus investasi besar dalam memajukan peradaban ilmu pengetahuan.',
+          'Salah. Sejarah Islam mencatat kolaborasi ilmuwan lintas agama membawa kemajuan pesat.',
+          'Salah. Investasi literasi terbukti melahirkan ribuan ilmuwan muslim besar.',
+          'Salah. Gerakan penerjemahan justru menjadi fondasi zaman keemasan Islam.'
+        ]
+      },
+      {
+        id: 'P37', bab: 5, subbab: 'Subbab B: Kejayaan Islam pada Masa Daulah Abbasiyah', type: 'pg',
+        indicator: 'Disajikan tabel pasangan nama ilmuwan muslim era Abbasiyah beserta bidang keahliannya, peserta didik dapat mengidentifikasi pasangan yang tepat.',
+        theory: 'Ilmuwan era Daulah Abbasiyah: <strong>Ibnu Sina</strong> (Kedokteran/Al-Qanun fi at-Tibb), <strong>Al-Battani</strong> (Astronomi), <strong>Al-Khawarizmi</strong> (Matematika/Aljabar), <strong>Al-Gazali</strong> (Tasawuf & Filsafat Islam/Ihya Ulumuddin), <strong>Al-Farabi</strong> (Filsafat & Musik).',
+        stimulus: `<div class="overflow-x-auto my-2">
+          <table class="w-full text-xs border-collapse border border-slate-300 bg-white">
+            <thead class="bg-slate-800 text-white">
+              <tr><th class="border border-slate-300 p-2">No.</th><th class="border border-slate-300 p-2">Nama Ilmuwan</th><th class="border border-slate-300 p-2">Bidang Keahlian</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="border border-slate-300 p-2 text-center">(1)</td><td class="border border-slate-300 p-2 font-semibold">Ibnu Sina</td><td class="border border-slate-300 p-2">Kedokteran</td></tr>
+              <tr><td class="border border-slate-300 p-2 text-center">(2)</td><td class="border border-slate-300 p-2 font-semibold">Al-Battani</td><td class="border border-slate-300 p-2">Astronomi</td></tr>
+              <tr><td class="border border-slate-300 p-2 text-center">(3)</td><td class="border border-slate-300 p-2 font-semibold">Al-Gazali</td><td class="border border-slate-300 p-2">Matematika</td></tr>
+              <tr><td class="border border-slate-300 p-2 text-center">(4)</td><td class="border border-slate-300 p-2 font-semibold">Al-Farabi</td><td class="border border-slate-300 p-2">Bahasa Arab</td></tr>
+            </tbody>
+          </table>
+        </div>`,
+        question: 'Pasangan yang tepat untuk nama ilmuwan beserta bidang keahliannya ditunjukkan oleh nomor ....',
+        options: [
+          '(1) dan (2)',
+          '(2) dan (3)',
+          '(3) dan (4)',
+          '(4) dan (1)'
+        ],
+        correct: 0,
+        explanations: [
+          'Benar! Ibnu Sina adalah pakar Kedokteran (1) dan Al-Battani adalah pakar Astronomi (2).',
+          'Salah karena nomor (3) Al-Gazali adalah tokoh Tasawuf dan Filsafat, bukan matematika.',
+          'Salah karena nomor (3) dan (4) tidak tepat; Al-Farabi terkenal dalam Filsafat dan Musik.',
+          'Salah karena nomor (4) tidak sesuai.'
+        ]
+      },
+      {
+        id: 'P38', bab: 5, subbab: 'Subbab B: Kejayaan Islam pada Masa Daulah Abbasiyah', type: 'pg',
+        indicator: 'Disajikan narasi pergeseran minat seni pada masa Daulah Abbasiyah, peserta didik dapat menjelaskan alasan populernya seni kaligrafi dibanding seni patung.',
+        theory: 'Pada masa Daulah Abbasiyah, seni <strong>kaligrafi</strong> sangat populer dan mengalahkan seni lukis serta patung karena seni kaligrafi selaras dengan nilai-nilai ajaran Islam yang menghindari pengkultusan patung/makhluk bernyawa.',
+        question: 'Seni patung dan lukis pernah digemari semasa kekhalifahan Abbasiyah, tetapi pamornya menurun ketika muncul seni kaligrafi. Hal ini disebabkan karena ....',
+        options: [
+          'tidak ada lagi seniman yang mampu membuat patung',
+          'seni kaligrafi lebih sesuai dengan napas dan ajaran Islam',
+          'seluruh patung hancur akibat gempa bumi di Bagdad',
+          'khalifah menghukum berat setiap pembuat keramik'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah. Seniman tetap banyak, namun beralih ke medium yang bernapaskan Islam.',
+          'Benar! Kaligrafi memadukan keindahan seni rupa dengan ayat-ayat suci Al-Qur\'an sehingga selaras dengan napas Islam.',
+          'Salah. Bukan karena faktor bencana alam.',
+          'Salah. Seni industri seperti guci dan keramik justru berkembang pesat.'
+        ]
+      },
+      {
+        id: 'P39', bab: 5, subbab: 'Subbab A: Mengenal Daulah Abbasiyah di Bagdad', type: 'pg',
+        indicator: 'Disajikan informasi mengenai pembatasan ilmu pengetahuan non-Islam (Yunani) di Bait al-Hikmah, peserta didik dapat mengidentifikasi khalifah yang melakukannya (al-Mutawakkil).',
+        theory: 'Setelah era keemasan al-Ma\'mun, al-Mu\'tashim, dan al-Watsiq, pada masa Khalifah <strong>al-Mutawakkil</strong> mulai dilakukan pembatasan terhadap kajian filsafat dan ilmu pengetahuan yang bersumber dari Yunani di Bait al-Hikmah.',
+        question: 'Keberadaan Bait al-Hikmah terus berkembang sebagai pusat ilmu pengetahuan dunia, namun pada era salah seorang khalifah mulai dilakukan pembatasan ilmu yang bersumber dari Yunani. Khalifah yang dimaksud adalah ....',
+        options: [
+          'al-Mu\'tashim',
+          'al-Watsiq',
+          'al-Mutawakkil',
+          'Harun ar-Rasyid'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Khalifah al-Mu\'tashim masih mendukung pengembangan ilmu.',
+          'Salah. Khalifah al-Watsiq masih melanjutkan tradisi ilmiah pendahulunya.',
+          'Benar! Pada masa Khalifah al-Mutawakkil terjadi pembatasan terhadap ilmu pengetahuan dari Yunani.',
+          'Salah. Harun ar-Rasyid adalah pendiri cikal bakal Bait al-Hikmah.'
+        ]
+      },
+      {
+        id: 'P40', bab: 5, subbab: 'Subbab A: Mengenal Daulah Abbasiyah di Bagdad', type: 'pg',
+        indicator: 'Disajikan lima pernyataan dinamika sejarah Abbasiyah, peserta didik dapat mengidentifikasi faktor-faktor penyebab runtuhnya Daulah Abbasiyah.',
+        theory: 'Faktor runtuhnya Daulah Abbasiyah (1258 M): (1) Runtuhnya pusat ilmu Bait al-Hikmah, (2) Serangan tentara Mongol pimpinan Hulagu Khan, (3) Banyak wilayah memerdekakan diri (disintegrasi), serta (4) Perebutan kekuasaan/perang saudara di internal istana.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm space-y-1">
+          <p class="font-bold text-slate-700 mb-1">Perhatikan pernyataan-pernyataan berikut!</p>
+          <p>(1) Runtuhnya Bait al-Hikmah.</p>
+          <p>(2) Serangan oleh bangsa Mongol.</p>
+          <p>(3) Pemindahan ibu kota ke Bagdad.</p>
+          <p>(4) Banyak wilayah yang memerdekakan diri.</p>
+          <p>(5) Perebutan kekuasaan/perang saudara.</p>
+        </div>`,
+        question: 'Penyebab runtuhnya kekuasaan Daulah Abbasiyah ditunjukkan oleh pernyataan nomor ....',
+        options: [
+          '(1), (2), dan (3)',
+          '(2), (3), dan (4)',
+          '(1), (4), dan (5)',
+          '(2), (4), dan (5)'
+        ],
+        correct: 3,
+        explanations: [
+          'Salah karena nomor (3) pemindahan ibu kota ke Bagdad adalah awal kejayaan Abbasiyah, bukan penyebab keruntuhan.',
+          'Salah karena memuat nomor (3).',
+          'Kurang tepat dibanding opsi D yang mencantumkan faktor utama eksternal (serangan Mongol) dan internal (disintegrasi & perang saudara).',
+          'Benar! Serangan bangsa Mongol (2), memerdekakannya wilayah-wilayah provinsi (4), dan perang saudara/perebutan kekuasaan (5) adalah faktor utama keruntuhan Abbasiyah.'
+        ]
+      },
+
+      // ==================== ISIAN SINGKAT (41-45: 1 PER BAB) ====================
+      {
+        id: 'P41', bab: 1, subbab: 'Subbab A: Membaca & Memahami Isi Kandungan Al-Qur\'an', type: 'isian',
+        indicator: 'Disajikan arti dari kosakata Al-Qur\'an dalam QS. ar-Rūm (30): 41, peserta didik dapat menuliskan lafal/istilah Al-Qur\'an yang berarti "kerusakan".',
+        theory: 'Dalam QS. ar-Rūm (30): 41, kata <strong>al-fasād</strong> (الْفَسَادُ) secara bahasa dan istilah mengandung arti <strong>kerusakan</strong> atau kehancuran (baik kerusakan lingkungan alam maupun moral).',
+        question: 'Kata <em>al-fasād</em> (الْفَسَادُ) dalam QS. ar-Rūm (30): 41 mengandung arti ....',
+        placeholder: 'Ketik satu kata jawaban...',
+        acceptedAnswers: ['kerusakan', 'kehancuran', 'rusak', 'kerusakan alam'],
+        modelAnswer: 'kerusakan',
+        explanation: 'Lafal "الْفَسَادُ" (al-fasād) dalam QS. ar-Rūm (30): 41 berarti <strong>kerusakan</strong> (baik di daratan maupun di lautan akibat ulah manusia).'
+      },
+      {
+        id: 'P42', bab: 2, subbab: 'Subbab A: Iman kepada Kitab-Kitab Allah Swt.', type: 'isian',
+        indicator: 'Disajikan pernyataan mengenai wahyu Allah yang berupa lembaran-lembaran terpisah yang tidak wajib diajarkan kepada umat, peserta didik dapat menuliskan istilah "suhuf".',
+        theory: '<strong>Suhuf</strong> adalah firman Allah Swt. yang diwahyukan kepada para nabi dan rasul berupa lembaran-lembaran terpisah yang isinya relatif singkat dan tidak wajib diajarkan/dibukukan bagi umat manusia (seperti suhuf Nabi Ibrahim a.s. dan Nabi Musa a.s.).',
+        question: 'Firman Allah Swt. yang diturunkan kepada para nabi dalam bentuk lembaran-lembaran terpisah dan tidak wajib diajarkan kepada umat manusia disebut ....',
+        placeholder: 'Ketik jawaban Anda...',
+        acceptedAnswers: ['suhuf', 'shuhuf', 'ṣuḥuf'],
+        modelAnswer: 'suhuf',
+        explanation: 'Lembaran-lembaran wahyu Allah yang tidak dibukukan menjadi kitab disebut <strong>suhuf</strong> (diterima antara lain oleh Nabi Adam, Syits, Idris, Ibrahim, dan Musa a.s.).'
+      },
+      {
+        id: 'P43', bab: 3, subbab: 'Subbab B: Berperilaku Jujur dalam Kehidupan Sehari-hari', type: 'isian',
+        indicator: 'Disajikan informasi gelar Nabi Muhammad saw. sejak usia remaja karena kejujuran dan amanahnya, peserta didik dapat menuliskan gelar "al-Amin".',
+        theory: 'Sejak usia muda sebelum diangkat menjadi rasul, Nabi Muhammad saw. mendapat gelar <strong>al-Amīn</strong> (الأَمِين) dari masyarakat Quraisy karena kejujuran dan sifat dapat dipercaya.',
+        question: 'Karena dikenal sangat jujur dan amanah sejak usia remaja, Nabi Muhammad saw. diberi gelar kehormatan oleh masyarakat Makkah yaitu ....',
+        placeholder: 'Ketik gelar Nabi Muhammad saw...',
+        acceptedAnswers: ['al-amin', 'al amin', 'alamin', 'al-amīn'],
+        modelAnswer: 'al-Amīn',
+        explanation: 'Nabi Muhammad saw. digelari <strong>al-Amīn</strong> yang artinya orang yang sangat dapat dipercaya.'
+      },
+      {
+        id: 'P44', bab: 4, subbab: 'Subbab C: Melaksanakan Salat Jenazah', type: 'isian',
+        indicator: 'Disajikan kutipan hadis riwayat al-Bukhari mengenai keutamaan takziah dan menyalatkan jenazah, peserta didik dapat melengkapi jumlah pahala (1 dan 2 qirat).',
+        theory: 'Berdasarkan HR. al-Bukhari dari Abu Hurairah r.a., orang yang menyalatkan jenazah memperoleh pahala <strong>1 qirat</strong>, sedangkan yang mengantarkannya hingga selesai pemakaman memperoleh pahala <strong>2 qirat</strong> (satu qirat semisal Gunung Uhud).',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Dari Abu Hurairah r.a., Rasulullah saw. bersabda: <em>"Barang siapa melayat jenazah muslim karena iman dan ikhlas, ia menyertainya hingga salat jenazah dan menyelenggarakan pemakamannya, maka dia membawa pahala dua qirat, satu qirat semisal bukit Uhud. Dan barang siapa ikut salat jenazah kemudian pulang sebelum jenazah itu dimakamkan, maka ia membawa pulang pahala satu qirat."</em> (HR. al-Bukhari)
+        </div>`,
+        question: 'Berdasarkan hadis tersebut, orang yang menyalatkan jenazah lalu pulang sebelum dimakamkan memperoleh pahala sebesar ... qirat. (Tulis angkanya saja)',
+        placeholder: 'Contoh: 1 atau 2',
+        acceptedAnswers: ['1', 'satu', '1 qirat', 'satu qirat'],
+        modelAnswer: '1 (satu)',
+        explanation: 'Menyalatkan jenazah saja bernilai <strong>1 qirat</strong>, sedangkan menyalatkan sekaligus mengantarkan hingga pemakaman bernilai <strong>2 qirat</strong>.'
+      },
+      {
+        id: 'P45', bab: 5, subbab: 'Subbab A: Mengenal Daulah Abbasiyah di Bagdad', type: 'isian',
+        indicator: 'Disajikan informasi pembangunan Kota Bagdad sebagai ibu kota Daulah Abbasiyah, peserta didik dapat menuliskan nama julukan kota tersebut (Madinat al-Salam).',
+        theory: 'Khalifah Abu Ja\'far al-Mansur membangun Kota Bagdad sebagai ibu kota Daulah Abbasiyah dan memberinya julukan resmi <strong>Madīnat al-Salām</strong> yang berarti Kota Perdamaian.',
+        question: 'Kota Bagdad yang dibangun oleh Khalifah Abu Ja\'far al-Mansur sebagai pusat pemerintahan Daulah Abbasiyah mendapat julukan resmi sebagai Kota Perdamaian atau ....',
+        placeholder: 'Ketik julukan bahasa Arab kota Bagdad...',
+        acceptedAnswers: ['madinat al-salam', 'madinat alsalam', 'madinatus salam', 'madinatussalam', 'madīnat al-salām'],
+        modelAnswer: 'Madīnat al-Salām',
+        explanation: 'Bagdad dijuluki <strong>Madīnat al-Salām</strong> (مَدِينَةُ السَّلَام) yang berarti Kota Perdamaian.'
+      },
+
+      // ==================== URAIAN / ESAI (46-50: 1 PER BAB) ====================
+      {
+        id: 'P46', bab: 1, subbab: 'Subbab A & B: Kandungan Al-Qur\'an & Pelestarian Alam', type: 'esai',
+        indicator: 'Disajikan pertanyaan terkait dampak penambangan tidak terkontrol dan upaya pelajar dalam menjaga kelestarian alam, peserta didik dapat menjelaskan tiga contoh upaya pelestarian lingkungan.',
+        theory: 'Sebagai pelajar muslim yang meneladani QS. ar-Rūm (30): 41 dan hadis Nabi tentang menanam pohon, menjaga alam dapat dimulai dari lingkungan rumah dan sekolah melalui pengurangan sampah, penghijauan, dan hemat energi.',
+        question: 'Sebutkan dan jelaskan tiga contoh upaya menjaga kelestarian alam yang dapat kamu lakukan sebagai seorang pelajar di lingkungan sekolah maupun rumah!',
+        modelAnswer: '1) Membuang sampah pada tempatnya dan memilah sampah organik serta anorganik agar tidak mencemari tanah dan sungai. 2) Mengurangi penggunaan plastik sekali pakai dengan membawa botol minum (tumbler) dan kotak bekal sendiri ke sekolah. 3) Melakukan penghijauan dengan menanam dan merawat tanaman atau pohon di pekarangan rumah maupun taman sekolah.',
+        rubric: [
+          'Menyebutkan pengelolaan/pembuangan sampah pada tempatnya atau prinsip 3R (Reduce, Reuse, Recycle)',
+          'Menyebutkan pengurangan plastik sekali pakai (membawa tumbler/bekal sendiri)',
+          'Menyebutkan kegiatan penghijauan (menanam dan merawat pohon/tanaman) atau penghematan air/energi'
+        ]
+      },
+      {
+        id: 'P47', bab: 2, subbab: 'Subbab A: Iman kepada Kitab-Kitab Allah Swt.', type: 'esai',
+        indicator: 'Disajikan pertanyaan komparatif mengenai wahyu Allah, peserta didik dapat menjelaskan perbedaan mendasar antara kitab dan suhuf.',
+        theory: 'Kitab dan suhuf sama-sama wahyu Allah Swt. yang diturunkan kepada para rasul, namun berbeda dari segi kelengkapan isi, pembukuan, dan kewajiban penyampaiannya kepada umat.',
+        question: 'Jelaskan tiga perbedaan antara kitab dan suhuf yang diturunkan oleh Allah Swt. kepada para Nabi dan Rasul-Nya!',
+        modelAnswer: '1) Dari segi bentuk: Kitab telah dibukukan menjadi satu kesatuan yang utuh, sedangkan suhuf masih berupa lembaran-lembaran wahyu yang terpisah. 2) Dari segi kelengkapan isi: Isi kitab jauh lebih lengkap dan rinci mencakup hukum syariat, sedangkan isi suhuf relatif singkat berupa dasar-dasar hikmah. 3) Dari segi penyampaian: Kitab wajib diajarkan kepada umat manusia sebagai pedoman hidup, sedangkan suhuf tidak wajib diajarkan kepada umat.',
+        rubric: [
+          'Bentuk: Kitab sudah dibukukan secara utuh, sedangkan suhuf berupa lembaran-lembaran terpisah',
+          'Kelengkapan isi: Kitab isinya lebih lengkap dan rinci, sedangkan suhuf lebih singkat/dasar',
+          'Kewajiban dakwah: Kitab wajib diajarkan kepada umat manusia, sedangkan suhuf tidak wajib diajarkan'
+        ]
+      },
+      {
+        id: 'P48', bab: 3, subbab: 'Subbab A & B: Studi Kasus Amanah dan Jujur', type: 'esai',
+        indicator: 'Disajikan studi kasus pengembala kambing yang menyembunyikan kelahiran anak kambing milik majikannya, peserta didik dapat mengevaluasi perilaku tersebut berdasarkan nilai jujur dan amanah.',
+        theory: 'Amanah menuntut tanggung jawab penuh atas harta/titipan orang lain beserta hasilnya, sedangkan jujur menuntut kesesuaian antara kenyataan dan laporan tanpa menyembunyikan fakta.',
+        stimulus: `<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Pak Qarun tinggal di desa dan bekerja sebagai pemelihara kambing milik Pak Amin yang berjumlah puluhan ekor. Suatu hari, kambing yang dirawat Pak Qarun melahirkan dua anak kambing. Akan tetapi, ia tidak melaporkan penambahan jumlah kambing tersebut kepada Pak Amin dan berencana menjual kedua anak kambing itu untuk dirinya sendiri setelah cukup besar kelak.
+        </div>`,
+        question: 'Bagaimana pendapatmu atas perilaku Pak Qarun tersebut ditinjau dari nilai kejujuran dan amanah, serta apa yang seharusnya ia lakukan?',
+        modelAnswer: 'Perilaku Pak Qarun sangat tercela karena mengkhianati amanah dan tidak jujur (berdusta dengan menyembunyikan fakta). Meskipun ia yang merawatnya, anak kambing tersebut adalah hak milik Pak Amin selaku pemilik ternak. Seharusnya Pak Qarun segera melaporkan kelahiran kedua anak kambing itu dengan jujur kepada Pak Amin dan merawatnya dengan penuh tanggung jawab sesuai kesepakatan kerja.',
+        rubric: [
+          'Menilai secara tegas bahwa perilaku Pak Qarun salah/tercela karena melanggar sifat jujur dan khianat terhadap amanah',
+          'Menjelaskan bahwa anak kambing tersebut adalah hak pemilik (Pak Amin), bukan hak sepihak penjaga ternak',
+          'Memberikan solusi bahwa Pak Qarun wajib melaporkan kelahiran anak kambing tersebut secara jujur kepada Pak Amin'
+        ]
+      },
+      {
+        id: 'P49', bab: 4, subbab: 'Subbab A: Melaksanakan Salat Gerhana', type: 'esai',
+        indicator: 'Disajikan pertanyaan konseptual mengenai ibadah salat gerhana, peserta didik dapat menjelaskan perbedaan salat kusuf dengan salat khusuf beserta waktu pelaksanaannya.',
+        theory: 'Salat kusufain terdiri atas dua jenis berdasarkan fenomena astronomisnya: salat kusuf (siang hari saat gerhana matahari) dan salat khusuf (malam hari saat gerhana bulan).',
+        question: 'Jelaskan perbedaan antara salat kusuf dengan salat khusuf, serta jelaskan kapan waktu pelaksanaan kedua salat tersebut!',
+        modelAnswer: 'Salat kusuf adalah salat sunah muakad yang dikerjakan ketika terjadi fenomena gerhana matahari, sedangkan salat khusuf adalah salat sunah muakad yang dikerjakan ketika terjadi fenomena gerhana bulan. Waktu pelaksanaannya dimulai sejak awal terjadinya gerhana (matahari atau bulan mulai tertutup bayangan) hingga gerhana tersebut berakhir dan langit kembali normal.',
+        rubric: [
+          'Menjelaskan salat kusuf adalah salat sunah saat gerhana matahari',
+          'Menjelaskan salat khusuf adalah salat sunah saat gerhana bulan',
+          'Menjelaskan waktu pelaksanaan: dimulai sejak awal munculnya gerhana hingga gerhana berakhir sepenuhnya'
+        ]
+      },
+      {
+        id: 'P50', bab: 5, subbab: 'Subbab C: Hikmah Mempelajari Sejarah Daulah Abbasiyah', type: 'esai',
+        indicator: 'Disajikan pertanyaan analisis sejarah peradaban Islam, peserta didik dapat menjelaskan hubungan erat antara budaya literasi dengan kejayaan umat Islam pada masa Daulah Abbasiyah.',
+        theory: 'Peradaban Daulah Abbasiyah mencapai puncak kejayaan karena budaya literasi yang sangat tinggi: pendirian perpustakaan umum, gerakan penerjemahan buku di Bait al-Hikmah, dan penghargaan tinggi bagi para penulis serta ilmuwan.',
+        question: 'Jelaskan hubungan antara budaya literasi (membaca, menerjemahkan, dan menulis karya ilmiah) dengan kejayaan umat Islam pada masa Daulah Abbasiyah!',
+        modelAnswer: 'Budaya literasi merupakan fondasi utama kejayaan Daulah Abbasiyah. Melalui gerakan penerjemahan di Bait al-Hikmah dan ketersediaan perpustakaan umum, para ilmuwan muslim dapat menyerap warisan ilmu pengetahuan dunia, mengkritisi, lalu mengembangkan penemuan baru di bidang kedokteran, matematika, astronomi, dan filsafat. Tingginya minat baca dan tulis masyarakat menjadikan Bagdad sebagai pusat peradaban dan ilmu pengetahuan dunia selama berabad-abad.',
+        rubric: [
+          'Menjelaskan bahwa budaya literasi menjadi kunci/fondasi kemajuan ilmu pengetahuan pada masa Daulah Abbasiyah',
+          'Menyebutkan peran penerjemahan buku, perpustakaan, atau lembaga Bait al-Hikmah dalam memperkaya wawasan ilmuwan',
+          'Menghubungkan aktivitas membaca/menulis dengan lahirnya ilmuwan besar dan kemajuan peradaban Islam di mata dunia'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. DATASET 2: EXAM BANK (50 SOAL VARIASI BARU UNTUK SIMULASI UJIAN)
+    //    40 Pilihan Ganda (8 per Bab) + 5 Isian Singkat + 5 Esai
+    // =========================================================================
+    const examBank = [
+      // ==================== BAB 1 VARIASI (1-8) ====================
+      {
+        id: 'E01', bab: 1, subbab: 'Subbab A: Membaca & Memahami Isi Kandungan Al-Qur\'an', type: 'pg',
+        indicator: 'Disajikan potongan urutan ayat QS. ar-Rūm (30): 41 secara acak, peserta didik dapat menyusun urutan bacaan ayat dengan benar.',
+        theory: 'Urutan ayat QS. ar-Rūm (30): 41 adalah: (1) <em>Ẓaharal-fasādu fil-barri wal-baḥri</em> → (2) <em>bimā kasabat aidin-nāsi</em> → (3) <em>liyużīqahum ba‘ḍal-lażī ‘amilū</em> → (4) <em>la‘allahum yarji‘ūn</em>.',
+        stimulus: `<div class="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-2 text-right">
+          <p class="arab-text text-lg sm:text-xl font-bold">(1) ظَهَرَ الْفَسَادُ فِي الْبَرِّ وَالْبَحْرِ</p>
+          <p class="arab-text text-lg sm:text-xl font-bold">(2) لِيُذِيقَهُمْ بَعْضَ الَّذِي عَمِلُوا</p>
+          <p class="arab-text text-lg sm:text-xl font-bold">(3) بِمَا كَسَبَتْ أَيْدِي النَّاسِ</p>
+          <p class="arab-text text-lg sm:text-xl font-bold">(4) لَعَلَّهُمْ يَرْجِعُونَ</p>
+        </div>`,
+        question: 'Urutan bacaan QS. ar-Rūm (30): 41 yang benar adalah ....',
+        options: [
+          '(1) - (2) - (3) - (4)',
+          '(1) - (3) - (2) - (4)',
+          '(1) - (4) - (2) - (3)',
+          '(1) - (3) - (4) - (2)'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah. Setelah darat dan laut (1) adalah penyebabnya yaitu ulah tangan manusia (3).',
+          'Benar! Susunan yang tepat adalah (1) - (3) - (2) - (4).',
+          'Salah. Lafal "la‘allahum yarji‘ūn" merupakan penutup ayat di akhir.',
+          'Salah. Urutan (2) dan (4) terbalik.'
+        ]
+      },
+      {
+        id: 'E02', bab: 1, subbab: 'Subbab B: Hukum Bacaan Lam Jalalah dan Ra', type: 'pg',
+        indicator: 'Disajikan akhir ayat QS. ar-Rūm (30): 41 (لَعَلَّهُمْ يَرْجِعُونَ), peserta didik dapat menganalisis hukum bacaan huruf ra (tafkhim/suara tebal).',
+        theory: 'Pada lafal "يَرْجِعُونَ" (yarji‘ūn), huruf <strong>Ra sukun (رْ)</strong> didahului oleh huruf Ya berharakat <strong>fathah</strong>, sehingga hukum bacaannya adalah <strong>Ra Tafkhim</strong> (dibaca tebal).',
+        stimulus: `<div class="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-center">
+          <p class="arab-text text-2xl text-slate-900 font-bold">لَعَلَّهُمْ يَرْجِعُونَ</p>
+        </div>`,
+        question: 'Sesuai kaidah ilmu tajwid, huruf ra pada akhir ayat QS. ar-Rūm (30): 41 tersebut dibaca dengan ....',
+        options: [
+          'suara tipis (tarqiq)',
+          'suara tebal (tafkhim)',
+          'dengung panjang (gunnah)',
+          'memantul jelas (qalqalah)'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah. Ra sukun dibaca tipis hanya jika didahului kasrah asli.',
+          'Benar! Karena huruf ra sukun didahului huruf berharakat fathah (يَرْ), maka wajib dibaca tebal (tafkhim).',
+          'Salah. Gunnah berlaku untuk huruf mim dan nun bertasydid.',
+          'Salah. Huruf ra bukan termasuk huruf qalqalah (ب ج د ط ق).'
+        ]
+      },
+      {
+        id: 'E03', bab: 1, subbab: 'Subbab A: Membaca & Memahami Isi Kandungan Al-Qur\'an', type: 'pg',
+        indicator: 'Disajikan empat aktivitas manusia terhadap lingkungan, peserta didik dapat menentukan perbuatan yang berdampak buruk merusak ekosistem perairan.',
+        theory: 'Menangkap ikan menggunakan bom ikan atau racun merusak terumbu karang, membunuh benih ikan, dan menghancurkan ekosistem laut.',
+        question: 'Kegiatan berikut yang memiliki dampak buruk merusak keseimbangan ekosistem lingkungan adalah ....',
+        options: [
+          'mengurangi penggunaan kantong plastik saat berbelanja',
+          'menggunakan transportasi umum untuk mengurangi emisi',
+          'menangkap ikan di laut menggunakan bahan peledak (bom ikan)',
+          'melakukan reboisasi di lereng pegunungan yang gundul'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Ini adalah tindakan ramah lingkungan.',
+          'Salah. Mengurangi kendaraan pribadi menekan polusi udara.',
+          'Benar! Bom ikan menghancurkan terumbu karang dan biota laut secara massal.',
+          'Salah. Reboisasi adalah upaya pemulihan hutan.'
+        ]
+      },
+      {
+        id: 'E04', bab: 1, subbab: 'Subbab A: Membaca & Memahami Isi Kandungan Al-Qur\'an', type: 'pg',
+        indicator: 'Disajikan kutipan QS. Ibrāhīm (14): 32 yang rumpang, peserta didik dapat melengkapi lafal yang tepat (خَلَقَ).',
+        theory: 'Bunyi awal QS. Ibrāhīm (14): 32 adalah <em>"Allāhul-lażī khalaqas-samāwāti wal-arḍa"</em> (Allah-lah yang telah menciptakan langit dan bumi).',
+        stimulus: `<div class="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-center">
+          <p class="arab-text text-xl sm:text-2xl text-slate-900 font-bold">اللَّهُ الَّذِي ........... السَّمَاوَاتِ وَالْأَرْضَ</p>
+        </div>`,
+        question: 'Lafal yang tepat untuk melengkapi kutipan ayat QS. Ibrāhīm (14): 32 tersebut yaitu ....',
+        options: [
+          'أَنْزَلَ',
+          'سَخَّرَ',
+          'فَأَخْرَجَ',
+          'خَلَقَ'
+        ],
+        correct: 3,
+        explanations: [
+          'Salah. "أَنْزَلَ" (menurunkan) berpasangan dengan "مِنَ السَّمَاءِ مَاءً" (air dari langit).',
+          'Salah. "سَخَّرَ" (menundukkan) berpasangan dengan kapal dan sungai.',
+          'Salah. "فَأَخْرَجَ" (lalu mengeluarkan) berpasangan dengan buah-buahan.',
+          'Benar! "خَلَقَ" (menciptakan) berpasangan dengan langit dan bumi (السَّمَاوَاتِ وَالْأَرْضَ).'
+        ]
+      },
+      {
+        id: 'E05', bab: 1, subbab: 'Subbab B: Hukum Bacaan Lam Jalalah dan Ra', type: 'pg',
+        indicator: 'Disajikan kutipan QS. az-Zukhruf (43): 13, peserta didik dapat mengidentifikasi lafal yang mengandung hukum bacaan ra tarqiq (مُقْرِنِينَ).',
+        theory: 'Pada kata "مُقْرِنِينَ" (muqrinīn), huruf <strong>Ra berharakat kasrah (رِ)</strong> sehingga dibaca <strong>tarqiq (tipis)</strong>. Sementara pada "سَخَّرَ" (ra fathah) dan "وَالْأَرْضَ" (ra sukun didahului fathah) dibaca tafkhim.',
+        stimulus: `<div class="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-center">
+          <p class="arab-text text-xl sm:text-2xl text-slate-900 font-bold">سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ</p>
+          <p class="text-[11px] text-emerald-800 mt-1 font-semibold">QS. az-Zukhruf (43): 13</p>
+        </div>`,
+        question: 'Contoh bacaan ra tarqiq pada kutipan ayat tersebut terdapat pada lafal ....',
+        options: [
+          'سَخَّرَ',
+          'مُقْرِنِينَ',
+          'سُبْحَانَ',
+          'الَّذِي'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah. Pada "سَخَّرَ", huruf ra berharakat fathah sehingga dibaca tafkhim (tebal).',
+          'Benar! Pada "مُقْرِنِينَ", huruf ra berharakat kasrah (رِ) sehingga dibaca tipis (tarqiq).',
+          'Salah. Tidak terdapat huruf ra pada lafal ini.',
+          'Salah. Tidak terdapat huruf ra pada lafal ini.'
+        ]
+      },
+      {
+        id: 'E06', bab: 1, subbab: 'Subbab A: Membaca & Memahami Isi Kandungan Al-Qur\'an', type: 'pg',
+        indicator: 'Disajikan empat contoh teknologi modern, peserta didik dapat mengidentifikasi contoh teknologi ramah lingkungan sebagai wujud menjaga alam.',
+        theory: 'Pembangkit listrik tenaga surya (panel surya) memanfaatkan energi terbarukan dari sinar matahari tanpa menghasilkan emisi gas rumah kaca yang merusak atmosfer.',
+        question: 'Berikut contoh teknologi ramah lingkungan yang mendukung kelestarian alam yaitu ....',
+        options: [
+          'semprotan aerosol berbahan CFC tinggi',
+          'mesin industri tua berbahan bakar diesel pekat',
+          'pembangkit listrik tenaga uap batu bara tanpa filter',
+          'pembangkit listrik tenaga surya (panel surya)'
+        ],
+        correct: 3,
+        explanations: [
+          'Salah. Gas CFC merusak lapisan ozon atmosfer.',
+          'Salah. Asap diesel menghasilkan polusi udara dan karbon tinggi.',
+          'Salah. Pembakaran batu bara konvensional menghasilkan emisi karbon tinggi.',
+          'Benar! Energi surya merupakan energi bersih terbarukan yang ramah lingkungan.'
+        ]
+      },
+      {
+        id: 'E07', bab: 1, subbab: 'Subbab B: Pesan Nabi Muhammad saw. tentang Kelestarian Alam', type: 'pg',
+        indicator: 'Disajikan studi kasus pelajar yang melihat seseorang membuang sampah ke sungai, peserta didik dapat menentukan sikap amar makruf nahi munkar yang santun.',
+        theory: 'Menjaga kelestarian alam juga diwujudkan melalui kepedulian sosial dengan menegur perilaku merusak lingkungan secara sopan dan beradab.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Musa dan Hasan bersepeda bersama di lingkungan rumahnya. Di tengah perjalanan, mereka melihat seseorang melemparkan sekantong plastik besar berisi sampah ke aliran sungai.
+        </div>`,
+        question: 'Sikap paling bijak dan beradab yang sebaiknya dilakukan Musa dan Hasan adalah ....',
+        options: [
+          'berhenti lalu memaki orang tersebut dengan kata-kata kasar',
+          'diam saja sambil memviralkannya secara diam-diam untuk menghina',
+          'berhenti dan menegur perbuatan tersebut dengan bahasa yang sopan',
+          'membiarkannya karena sungai merupakan fasilitas umum milik pemerintah'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Menegur kemungkaran harus dengan cara yang baik (hikmah), bukan makian.',
+          'Salah. Tujuan utama kita adalah mencegah pencemaran sungai saat itu juga secara baik-baik.',
+          'Benar! Menegur dengan sopan agar sampah tidak dibuang ke sungai adalah bentuk kepedulian lingkungan sekaligus akhlak mulia.',
+          'Salah. Sikap acuh tak acuh akan membiarkan kerusakan lingkungan terus berulang.'
+        ]
+      },
+      {
+        id: 'E08', bab: 1, subbab: 'Subbab A: Membaca & Memahami Isi Kandungan Al-Qur\'an', type: 'pg',
+        indicator: 'Disajikan pernyataan mengenai syarat lam jalalah dibaca tafkhim, peserta didik dapat mengidentifikasi pengecualian (harakat kasrah).',
+        theory: 'Lam jalalah dibaca tafkhim (tebal) bila berada di awal kalimat atau didahului harakat fathah dan damah. Jika didahului harakat <strong>kasrah</strong>, hukumnya berubah menjadi tarqiq (tipis).',
+        question: 'Berikut ini merupakan kondisi yang menyebabkan lam jalalah dibaca tafkhim, <em>kecuali</em> ....',
+        options: [
+          'berada di awal kalimat',
+          'didahului huruf berharakat fathah',
+          'didahului huruf berharakat damah',
+          'didahului huruf berharakat kasrah'
+        ],
+        correct: 3,
+        explanations: [
+          'Salah (ini menyebabkan lam jalalah dibaca tafkhim).',
+          'Salah (ini menyebabkan lam jalalah dibaca tafkhim).',
+          'Salah (ini menyebabkan lam jalalah dibaca tafkhim).',
+          'Benar (pengecualian)! Jika didahului kasrah (contoh: بِسْمِ اللَّهِ), lam jalalah dibaca tarqiq (tipis).'
+        ]
+      },
+
+      // ==================== BAB 2 VARIASI (9-16) ====================
+      {
+        id: 'E09', bab: 2, subbab: 'Subbab A: Iman kepada Kitab-Kitab Allah Swt.', type: 'pg',
+        indicator: 'Disajikan empat pernyataan tentang isi dan rasul penerima kitab suci, peserta didik dapat menentukan pasangan kitab dan rasul yang benar.',
+        theory: 'Al-Qur\'an → Nabi Muhammad saw.; Taurat → Nabi Musa a.s.; Zabur → Nabi Dawud a.s.; Injil → Nabi Isa a.s.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm space-y-1">
+          <p>(1) Kitab Al-Qur'an diturunkan kepada Nabi Muhammad saw.</p>
+          <p>(2) Kitab Zabur diturunkan kepada Nabi Musa a.s.</p>
+          <p>(3) Kitab Injil diturunkan kepada Nabi Isa a.s.</p>
+          <p>(4) Kitab Taurat diturunkan kepada Nabi Dawud a.s.</p>
+        </div>`,
+        question: 'Dari keempat pernyataan tersebut, pernyataan yang benar mengenai kitab-kitab Allah Swt. ditunjukkan oleh nomor ....',
+        options: [
+          '(1) dan (2)',
+          '(1) dan (3)',
+          '(1) dan (4)',
+          '(2) dan (4)'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah karena nomor (2) keliru; Zabur diturunkan kepada Nabi Dawud a.s.',
+          'Benar! Al-Qur\'an diturunkan kepada Nabi Muhammad saw. (1) dan Injil kepada Nabi Isa a.s. (3).',
+          'Salah karena nomor (4) keliru; Taurat diturunkan kepada Nabi Musa a.s.',
+          'Salah karena nomor (2) dan (4) tertukar.'
+        ]
+      },
+      {
+        id: 'E10', bab: 2, subbab: 'Subbab A: Iman kepada Kitab-Kitab Allah Swt.', type: 'pg',
+        indicator: 'Disajikan daftar nama nabi penerima suhuf beserta jumlah lembaran suhufnya, peserta didik dapat mengidentifikasi data suhuf yang benar.',
+        theory: 'Para nabi yang menerima suhuf antara lain: Nabi Adam a.s. (10 suhuf), Nabi Syits a.s. (50 suhuf), Nabi Idris a.s. (30 suhuf), Nabi Ibrahim a.s. (10 suhuf), dan Nabi Musa a.s. (10 suhuf).',
+        question: 'Di antara para Nabi berikut yang menerima kitab suci sekaligus menerima suhuf dari Allah Swt. adalah ....',
+        options: [
+          'Nabi Adam a.s.',
+          'Nabi Ibrahim a.s.',
+          'Nabi Musa a.s.',
+          'Nabi Dawud a.s.'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Nabi Adam a.s. hanya menerima suhuf (10 suhuf).',
+          'Salah. Nabi Ibrahim a.s. menerima suhuf (10 suhuf), bukan kitab.',
+          'Benar! Nabi Musa a.s. menerima Kitab Taurat sekaligus menerima 10 suhuf.',
+          'Salah. Nabi Dawud a.s. menerima Kitab Zabur.'
+        ]
+      },
+      {
+        id: 'E11', bab: 2, subbab: 'Subbab B: Tahapan dalam Mencintai Al-Qur\'an', type: 'pg',
+        indicator: 'Disajikan empat aktivitas belajar Al-Qur\'an, peserta didik dapat mengidentifikasi aktivitas yang termasuk tahap memahami dan menadaburi Al-Qur\'an.',
+        theory: 'Membaca terjemah Al-Qur\'an termasuk tahap <strong>memahami</strong>, sedangkan merenungi makna mendalam dan hikmah ayat-ayatnya termasuk tahap <strong>menadaburi</strong>.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm space-y-1">
+          <p>(1) Melancarkan pelafalan makhraj huruf hijaiyah.</p>
+          <p>(2) Membaca terjemah Al-Qur'an per ayat.</p>
+          <p>(3) Mempelajari hukum bacaan idgham dan ikhfa.</p>
+          <p>(4) Merenungi makna dan pesan moral ayat Al-Qur'an.</p>
+        </div>`,
+        question: 'Pernyataan yang berhubungan langsung dengan kegiatan memahami dan menadaburi isi Al-Qur\'an ditunjukkan oleh nomor ....',
+        options: [
+          '(1) dan (2)',
+          '(2) dan (3)',
+          '(2) dan (4)',
+          '(3) dan (4)'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah karena nomor (1) adalah tahap membaca.',
+          'Salah karena nomor (3) tajwid berkaitan dengan ketepatan membaca.',
+          'Benar! Membaca terjemah (2) adalah tahap memahami, dan merenungi maknanya (4) adalah tahap menadaburi.',
+          'Salah karena nomor (3) masuk kategori membaca.'
+        ]
+      },
+      {
+        id: 'E12', bab: 2, subbab: 'Subbab B: Tahapan dalam Mencintai Al-Qur\'an', type: 'pg',
+        indicator: 'Disajikan narasi pelajar yang rutin mengikuti kajian tafsir Al-Qur\'an setiap akhir pekan, peserta didik dapat menentukan tingkat kecintaan terhadap Al-Qur\'an (menadaburi).',
+        theory: 'Mengikuti kajian tafsir untuk menggali makna tersirat dan hikmah kandungan ayat merupakan wujud tahapan <strong>menadaburi</strong> Al-Qur\'an.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Musa merupakan pelajar muslim yang saleh. Setiap akhir pekan, Musa selalu menyempatkan diri mengikuti kajian rutin tafsir Al-Qur'an di masjid dekat rumahnya untuk mendalami hikmah di balik ayat-ayat Allah.
+        </div>`,
+        question: 'Dalam hal ini, Musa telah mencapai level ... dalam mencintai Al-Qur\'an.',
+        options: [
+          'membaca',
+          'memahami',
+          'menadaburi',
+          'mengamalkan'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Membaca sebatas melafalkan teks Arabnya.',
+          'Salah. Kajian tafsir untuk mendalami hikmah sudah melampaui terjemahan dasar menuju tadabur.',
+          'Benar! Mendalami kajian tafsir dan merenungi hikmah ayat adalah definisi dari menadaburi Al-Qur\'an.',
+          'Salah. Narasi berfokus pada aktivitas mengikuti kajian tafsir.'
+        ]
+      },
+      {
+        id: 'E13', bab: 2, subbab: 'Subbab C: Menjalin Hubungan Baik dengan Umat Beragama Lain', type: 'pg',
+        indicator: 'Disajikan empat pernyataan prinsip interaksi antarumat beragama, peserta didik dapat mengidentifikasi pernyataan yang keliru mengenai konsep toleransi Islam.',
+        theory: 'Islam mengajarkan kerja sama sosial dan hidup rukun dengan pemeluk agama lain (seperti Piagam Madinah), namun tetap menegaskan bahwa akidah/tauhid setiap agama berbeda dan tidak boleh disamakan.',
+        question: 'Pernyataan-pernyataan berikut benar mengenai hubungan antarumat beragama, <em>kecuali</em> ....',
+        options: [
+          'semua agama adalah sama karena akidah dan tata cara ibadahnya sama persis',
+          'setiap pemeluk agama memiliki hak untuk menjalankan ibadahnya tanpa diganggu',
+          'umat Islam diperintahkan berbuat adil dan baik kepada nonmuslim yang hidup damai',
+          'perbedaan keyakinan tidak menghalangi kerja sama dalam menjaga kebersihan lingkungan'
+        ],
+        correct: 0,
+        explanations: [
+          'Benar (pengecualian)! Islam menolak paham sinkretisme yang menyamakan akidah semua agama (lakum dīnukum wa liya dīn).',
+          'Salah (ini pernyataan yang benar dalam prinsip toleransi).',
+          'Salah (sesuai QS. al-Mumtaḥanah: 8).',
+          'Salah (kerja sama muamalah/sosial sangat dianjurkan).'
+        ]
+      },
+      {
+        id: 'E14', bab: 2, subbab: 'Subbab C: Menjalin Hubungan Baik dengan Umat Beragama Lain', type: 'pg',
+        indicator: 'Disajikan empat pilihan tindakan Rasulullah saw. terhadap Yahudi dan Nasrani di Madinah, peserta didik dapat mengecualikan tindakan yang tidak pernah dilakukan Nabi.',
+        theory: 'Di Madinah, Rasulullah saw. menyusun Piagam Madinah untuk bekerja sama melindungi kota bersama Yahudi dan Nasrani, bermuamalah dengan baik, dan tidak pernah memaksa mereka masuk Islam.',
+        question: 'Berikut yang dilakukan Rasulullah saw. terhadap Yahudi dan Nasrani di Madinah pada awal hijrah, <em>kecuali</em> ....',
+        options: [
+          'bekerja sama melindungi Kota Madinah dari serangan musuh luar',
+          'langsung mengusir seluruh penduduk nonmuslim karena berbeda keyakinan',
+          'berhubungan baik dan bertransaksi secara adil dalam kehidupan sehari-hari',
+          'tidak memaksa penduduk Yahudi dan Nasrani untuk memeluk agama Islam'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah (ini memang termaktub dalam Piagam Madinah).',
+          'Benar (pengecualian)! Rasulullah saw. tidak pernah mengusir penduduk karena perbedaan agama; pengusiran hanya terjadi bertahun-tahun kemudian terhadap kabilah yang berkhianat melanggar perjanjian damai.',
+          'Salah (Nabi bermuamalah secara adil dengan warga nonmuslim).',
+          'Salah (sesuai prinsip lā ikrāha fid-dīn — tidak ada paksaan dalam memeluk agama).'
+        ]
+      },
+      {
+        id: 'E15', bab: 2, subbab: 'Subbab C: Menjalin Hubungan Baik dengan Umat Beragama Lain', type: 'pg',
+        indicator: 'Disajikan informasi konflik intoleransi di beberapa daerah, peserta didik dapat menentukan solusi pencegahan konflik antarumat beragama.',
+        theory: 'Pencegahan konflik berlatar agama dilakukan dengan menanamkan sikap saling menghargai keyakinan orang lain, berdialog, dan menjauhi tindakan anarkis.',
+        question: 'Langkah paling utama yang perlu dilakukan masyarakat agar peristiwa intoleransi dan perusakan tempat ibadah tidak terjadi adalah ....',
+        options: [
+          'selalu menghargai keyakinan agama lain dan tidak mencela ibadah mereka',
+          'menutup diri dan menolak bekerja sama dengan pemeluk agama lain',
+          'hanya mau berteman dengan orang yang berasal dari daerah yang sama',
+          'mencari-cari kelemahan dan perbedaan setiap ajaran agama di media sosial'
+        ],
+        correct: 0,
+        explanations: [
+          'Benar! Saling menghormati dan tidak mencela keyakinan orang lain adalah kunci kerukunan nasional.',
+          'Salah. Eksklusivisme berlebihan memicu prasangka sosial.',
+          'Salah. Berteman lintas suku dan agama mempererat persatuan.',
+          'Salah. Memperuncing perbedaan di media sosial memicu perpecahan.'
+        ]
+      },
+      {
+        id: 'E16', bab: 2, subbab: 'Subbab A: Iman kepada Kitab-Kitab Allah Swt.', type: 'pg',
+        indicator: 'Disajikan arti QS. al-Mā\'idah (5): 46, peserta didik dapat menentukan fungsi kitab Injil terhadap kitab Taurat sebelumnya.',
+        theory: 'QS. al-Mā\'idah (5): 46 menjelaskan bahwa Allah mengutus Nabi Isa putra Maryam untuk membenarkan kitab sebelumnya (Taurat) dan menurunkan kitab Injil sebagai petunjuk serta cahaya.',
+        stimulus: `<div class="p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl text-xs sm:text-sm text-slate-700 italic">
+          "Dan Kami teruskan jejak mereka dengan mengutus Isa putra Maryam, membenarkan Kitab yang sebelumnya, yaitu Taurat. Dan Kami menurunkan Injil kepadanya, di dalamnya terdapat petunjuk dan cahaya..." (QS. al-Mā'idah [5]: 46)
+        </div>`,
+        question: 'Berdasarkan terjemahan QS. al-Mā\'idah (5): 46 tersebut, hubungan antara Kitab Injil dengan Kitab Taurat adalah ....',
+        options: [
+          'Injil menghapus seluruh ajaran tauhid yang ada dalam Taurat',
+          'Injil membenarkan ajaran pokok Kitab Taurat yang diturunkan sebelumnya',
+          'Taurat diturunkan setelah Injil untuk menyempurnakan Al-Qur\'an',
+          'Injil dan Taurat diturunkan secara bersamaan kepada Nabi Musa a.s.'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah. Ajaran tauhid seluruh kitab samawi adalah sama (mengesakan Allah).',
+          'Benar! Tertulis jelas "membenarkan Kitab yang sebelumnya, yaitu Taurat".',
+          'Salah. Taurat diturunkan lebih dahulu kepada Nabi Musa a.s., baru kemudian Injil kepada Nabi Isa a.s.',
+          'Salah. Taurat kepada Nabi Musa a.s., sedangkan Injil kepada Nabi Isa a.s.'
+        ]
+      },
+
+      // ==================== BAB 3 VARIASI (17-24) ====================
+      {
+        id: 'E17', bab: 3, subbab: 'Subbab A: Berperilaku Amanah dalam Kehidupan Sehari-hari', type: 'pg',
+        indicator: 'Disajikan definisi istilah akhlak tentang pemenuhan hak terhadap Allah, sesama, dan diri sendiri, peserta didik dapat mengidentifikasi pengertian amanah.',
+        theory: '<strong>Amanah</strong> adalah pemenuhan hak-hak oleh manusia, baik terhadap Allah Swt., orang lain, maupun dirinya sendiri, serta bertanggung jawab terhadap kepercayaan yang diterimanya.',
+        question: 'Pemenuhan hak-hak oleh manusia, baik terhadap Allah Swt., orang lain, maupun dirinya sendiri serta bertanggung jawab atas kepercayaan yang diterimanya adalah pengertian ....',
+        options: [
+          'istikamah',
+          'tawaduk',
+          'amanah',
+          'qanaah'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Istikamah adalah teguh pendirian dalam ketaatan.',
+          'Salah. Tawaduk adalah rendah hati.',
+          'Benar! Itu adalah definisi lengkap dari perilaku amanah.',
+          'Salah. Qanaah adalah merasa cukup dan rela atas pemberian Allah.'
+        ]
+      },
+      {
+        id: 'E18', bab: 3, subbab: 'Subbab A: Berperilaku Amanah dalam Kehidupan Sehari-hari', type: 'pg',
+        indicator: 'Disajikan empat contoh perilaku pelajar di sekolah, peserta didik dapat menentukan contoh sikap amanah kepada sesama di lingkungan sekolah.',
+        theory: 'Melaksanakan piket kelas sesuai jadwal, menjaga barang pinjaman perpustakaan, dan menjalankan tugas pengurus kelas adalah wujud amanah di sekolah.',
+        question: 'Contoh sikap amanah kepada sesama warga sekolah adalah ....',
+        options: [
+          'menunaikan salat tahajud seorang diri di kamar',
+          'menjaga adik di rumah saat orang tua bekerja',
+          'melaksanakan tugas piket kebersihan kelas sesuai jadwal',
+          'mencoret-coret buku paket yang dipinjam dari perpustakaan'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Ini adalah amanah kepada Allah Swt. di lingkungan rumah.',
+          'Salah. Ini adalah amanah di lingkungan keluarga.',
+          'Benar! Melaksanakan piket sesuai jadwal adalah bentuk tanggung jawab dan amanah terhadap kebersihan kelas bersama.',
+          'Salah. Merusak buku pinjaman adalah perbuatan khianat.'
+        ]
+      },
+      {
+        id: 'E19', bab: 3, subbab: 'Subbab A: Berperilaku Amanah dalam Kehidupan Sehari-hari', type: 'pg',
+        indicator: 'Disajikan studi kasus siswa yang tidak sengaja merobek halaman buku perpustakaan lalu memperbaikinya diam-diam tanpa melapor, peserta didik dapat mengevaluasi sikap tanggung jawab dan kejujuran.',
+        theory: 'Ketika melakukan kesalahan terhadap barang titipan/pinjaman, sikap jujur dan amanah menuntut kita untuk mengakui kesalahan dan melaporkannya kepada pemilik/petugas meskipun sudah berusaha memperbaikinya.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Hasan tidak sengaja merobek salah satu halaman buku yang ia pinjam dari perpustakaan sekolah. Saat mengembalikan buku, Hasan tidak melaporkan kerusakan tersebut kepada penjaga perpustakaan karena ia sudah merekatkannya menggunakan isolasi.
+        </div>`,
+        question: 'Pendapat yang paling tepat atas sikap Hasan tersebut adalah ....',
+        options: [
+          'Hasan sudah bertanggung jawab sepenuhnya sehingga tidak perlu melapor',
+          'tindakan Hasan menunjukkan keterampilan memperbaiki barang yang rusak',
+          'perilaku Hasan patut dicontoh agar terhindar dari denda perpustakaan',
+          'meski sudah memperbaikinya, Hasan seharusnya tetap melapor dengan jujur'
+        ],
+        correct: 3,
+        explanations: [
+          'Salah. Menyembunyikan kerusakan barang pinjaman tetap mengurangi aspek kejujuran.',
+          'Salah. Konteks soal menilai kejujuran dan amanah, bukan keterampilan tangan.',
+          'Salah. Menghindari sanksi dengan menyembunyikan fakta bukan sikap jujur.',
+          'Benar! Usaha Hasan merekatkan halaman sudah baik, namun kejujuran menuntutnya tetap melapor kepada petugas perpustakaan.'
+        ]
+      },
+      {
+        id: 'E20', bab: 3, subbab: 'Subbab B: Berperilaku Jujur dalam Kehidupan Sehari-hari', type: 'pg',
+        indicator: 'Disajikan lima pernyataan perilaku siswa di sekolah, peserta didik dapat mengidentifikasi contoh perilaku jujur di lingkungan sekolah.',
+        theory: 'Jujur di sekolah ditunjukkan dengan tidak menyontek saat ujian dan mengakui secara terbuka apabila lupa mengerjakan tugas.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm space-y-1">
+          <p>(1) Diam-diam mengambil uang hasil iuran kas kelas.</p>
+          <p>(2) Menolak ajakan teman untuk bekerja sama saat ujian.</p>
+          <p>(3) Membolos jam pelajaran dengan berpura-pura sakit.</p>
+          <p>(4) Mencuri-curi kesempatan bermain ponsel saat pelajaran.</p>
+          <p>(5) Mengaku kepada guru ketika lupa tidak mengerjakan PR.</p>
+        </div>`,
+        question: 'Berdasarkan pernyataan-pernyataan tersebut, contoh sikap jujur ketika di sekolah ditunjukkan oleh nomor ....',
+        options: [
+          '(1) dan (2)',
+          '(2) dan (5)',
+          '(3) dan (4)',
+          '(4) dan (5)'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah karena nomor (1) adalah pencurian/khianat.',
+          'Benar! Menolak menyontek saat ujian (2) dan mengakui kesalahan tidak mengerjakan PR (5) adalah wujud kejujuran pelajar.',
+          'Salah karena nomor (3) dan (4) adalah kebohongan dan pelanggaran disiplin.',
+          'Salah karena nomor (4) tidak jujur.'
+        ]
+      },
+      {
+        id: 'E21', bab: 3, subbab: 'Subbab B: Berperilaku Jujur dalam Kehidupan Sehari-hari', type: 'pg',
+        indicator: 'Disajikan studi kasus kelebihan uang kembalian di kantin sekolah, peserta didik dapat menentukan tindakan jujur yang tepat.',
+        theory: 'Jujur dalam muamalah berarti tidak mengambil hak orang lain meskipun tidak diketahui oleh penjual.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Musa baru saja membeli es krim di kantin sekolah. Ketika hendak menyimpan uang kembalian, Musa menyadari bahwa uang yang diterimanya berlebih dari yang seharusnya.
+        </div>`,
+        question: 'Jika kamu menjadi Musa, sikap jujur yang harus dilakukan adalah ....',
+        options: [
+          'menganggap kelebihan uang tersebut sebagai rezeki tak terduga',
+          'menggunakan kelebihan uang tersebut untuk mentraktir teman',
+          'segera mengembalikan kelebihan uang tersebut kepada penjual kantin',
+          'memasukkan kelebihan uang orang lain itu ke kotak infak'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Uang kelebihan akibat salah hitung penjual tetap menjadi hak penjual.',
+          'Salah. Membelanjakan uang yang bukan haknya adalah perbuatan tidak jujur.',
+          'Benar! Mengembalikan kelebihan uang kembalian adalah bukti nyata kejujuran dan menjaga harta halal.',
+          'Salah. Bersedekah harus menggunakan harta milik sendiri yang halal, bukan hak orang lain.'
+        ]
+      },
+      {
+        id: 'E22', bab: 3, subbab: 'Subbab B: Berperilaku Jujur dalam Kehidupan Sehari-hari', type: 'pg',
+        indicator: 'Disajikan studi kasus pedagang daring (online) yang memanipulasi foto dan deskripsi kualitas produk, peserta didik dapat mengevaluasi perilaku tersebut.',
+        theory: 'Dalam jual beli Islam (<em>muamalah</em>), penjual wajib menjelaskan kondisi dan kualitas barang secara jujur dan tidak menipu pembeli dengan foto/deskripsi palsu.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Pak Jahal memiliki toko daring di sebuah <em>marketplace</em>. Semua foto pakaian yang ditampilkan terlihat mewah karena mengambil foto produk merek lain yang bukan foto asli barangnya, dan deskripsi bahannya jauh berbeda dari kualitas aslinya.
+        </div>`,
+        question: 'Berdasarkan deskripsi tersebut, perilaku Pak Jahal adalah ....',
+        options: [
+          'telah melakukan perbuatan dusta/penipuan yang dilarang agama',
+          'hal yang lumrah dalam strategi pemasaran jual beli daring',
+          'tidak bermasalah selama harga yang ditawarkan cukup murah',
+          'bentuk kreativitas untuk menarik minat pembeli'
+        ],
+        correct: 0,
+        explanations: [
+          'Benar! Memanipulasi foto dan spesifikasi barang sehingga menipu pembeli adalah perbuatan dusta (tadlis) yang haram dalam Islam.',
+          'Salah. Pelanggaran etika kejujuran tidak boleh dianggap lumrah.',
+          'Salah. Harga murah tidak membenarkan penipuan kualitas.',
+          'Salah. Kreativitas promosi tidak boleh mengandung kebohongan.'
+        ]
+      },
+      {
+        id: 'E23', bab: 3, subbab: 'Subbab B: Berperilaku Jujur dalam Kehidupan Sehari-hari', type: 'pg',
+        indicator: 'Disajikan pertanyaan mengenai ciri-ciri orang munafik dalam hadis Nabi, peserta didik dapat mengidentifikasi salah satu ciri orang munafik.',
+        theory: 'Ciri orang munafik ada tiga: apabila berbicara ia berdusta, apabila berjanji ia mengingkari, dan apabila dipercaya ia berkhianat.',
+        question: 'Berikut ini merupakan salah satu ciri orang munafik sebagaimana dijelaskan oleh Rasulullah saw., yaitu ....',
+        options: [
+          'selalu menepati janji yang telah dibuat',
+          'apabila berjanji suka mengingkarinya',
+          'berbicara sesuai dengan fakta yang terjadi',
+          'menjaga barang titipan dengan penuh tanggung jawab'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah. Menepati janji adalah ciri orang beriman.',
+          'Benar! Ingkar janji (wa iżā wa‘ada akhlafa) adalah salah satu dari tiga ciri utama orang munafik.',
+          'Salah. Berkata sesuai fakta adalah ciri orang jujur (ṣiddīq).',
+          'Salah. Menjaga titipan adalah ciri orang amanah.'
+        ]
+      },
+      {
+        id: 'E24', bab: 3, subbab: 'Subbab C: Hikmah Berperilaku Amanah dan Jujur', type: 'pg',
+        indicator: 'Disajikan empat dampak perilaku dalam pergaulan di sekolah, peserta didik dapat menentukan manfaat perilaku jujur dan amanah di sekolah.',
+        theory: 'Siswa yang jujur dan amanah akan dipercaya oleh guru dan teman-temannya sehingga mudah menjalin kerja sama yang harmonis.',
+        question: 'Di antara manfaat nyata perilaku jujur dan amanah saat di lingkungan sekolah adalah ....',
+        options: [
+          'mudah dimanfaatkan dan dibohongi oleh teman',
+          'mendapat kepercayaan penuh dari guru dan teman-teman',
+          'dijauhi teman karena dianggap terlalu kaku',
+          'sering dicurigai ketika terjadi kehilangan barang di kelas'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah. Orang jujur justru dihormati dan disegani.',
+          'Benar! Kepercayaan (trust) adalah buah utama dari konsistensi bersikap jujur dan amanah.',
+          'Salah. Akhlak mulia justru mendatangkan sahabat yang baik.',
+          'Salah. Orang yang dikenal jujur terbebas dari prasangka buruk.'
+        ]
+      },
+
+      // ==================== BAB 4 VARIASI (25-32) ====================
+      {
+        id: 'E25', bab: 4, subbab: 'Subbab A: Melaksanakan Salat Gerhana', type: 'pg',
+        indicator: 'Disajikan ilustrasi posisi bumi di antara matahari dan bulan, peserta didik dapat mengidentifikasi istilah salat gerhana bulan (salat khusuf).',
+        theory: 'Salat yang dikerjakan saat terjadi gerhana bulan disebut <strong>salat khusuf</strong>, sedangkan saat gerhana matahari disebut <strong>salat kusuf</strong>. Keduanya disebut <em>salat kusufain</em>.',
+        stimulus: SVG_ASSETS.lunarEclipse,
+        question: 'Istilah yang tepat untuk menyebut salat sunah yang dilaksanakan saat terjadi fenomena gerhana bulan seperti pada ilustrasi di atas adalah ....',
+        options: [
+          'salat khusuf',
+          'salat kusuf',
+          'salat istiska',
+          'salat rawatib'
+        ],
+        correct: 0,
+        explanations: [
+          'Benar! Salat khusuf (خُسُوف) adalah salat sunah muakad saat gerhana bulan.',
+          'Salah. Salat kusuf (كُسُوف) adalah salat saat gerhana matahari.',
+          'Salah. Salat istiska adalah salat memohon hujan.',
+          'Salah. Salat rawatib adalah salat sunah pengiring salat fardu.'
+        ]
+      },
+      {
+        id: 'E26', bab: 4, subbab: 'Subbab A: Melaksanakan Salat Gerhana', type: 'pg',
+        indicator: 'Disajikan pertanyaan mengenai hukum salat gerhana, peserta didik dapat menjelaskan pengertian sunah muakad (sangat dianjurkan).',
+        theory: 'Hukum melaksanakan salat gerhana dan salat istiska adalah <strong>sunah muakad</strong>, yang artinya ibadah sunah yang <strong>sangat dianjurkan</strong> oleh Rasulullah saw.',
+        question: 'Hukum melaksanakan salat gerhana yaitu sunah muakad, yang artinya ....',
+        options: [
+          'wajib dilaksanakan oleh setiap individu muslim',
+          'mubah jika dikerjakan dan tidak berpahala',
+          'ibadah sunah yang sangat dianjurkan untuk dikerjakan',
+          'fardu kifayah bagi penduduk satu desa'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Wajib berlaku untuk salat fardu lima waktu.',
+          'Salah. Ibadah sunah selalu mendatangkan pahala bagi yang ikhlas mengerjakannya.',
+          'Benar! Sunah muakad adalah amalan sunah yang sangat ditekankan/dianjurkan karena Rasulullah saw. senantiasa mengerjakannya.',
+          'Salah. Fardu kifayah adalah hukum mengurus dan menyalatkan jenazah.'
+        ]
+      },
+      {
+        id: 'E27', bab: 4, subbab: 'Subbab B: Melaksanakan Salat Istiska', type: 'pg',
+        indicator: 'Disajikan lima pernyataan pelaksanaan salat sunah, peserta didik dapat mengidentifikasi ciri pelaksanaan salat istiska.',
+        theory: 'Ciri pelaksanaan salat istiska: (1) Dilaksanakan berjamaah di tanah lapang, (2) Terdiri atas 2 rakaat, (3) Diiringi khutbah istiska, dan (4) Dianjurkan memakai pakaian sederhana sehari-hari sebagai wujud kerendahan hati.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm space-y-1">
+          <p>(1) Dilaksanakan berjamaah di tanah lapang.</p>
+          <p>(2) Dilaksanakan sebanyak empat rakaat dengan empat rukuk.</p>
+          <p>(3) Terdapat khutbah yang mengiringi pelaksanaan salat.</p>
+          <p>(4) Dianjurkan mengenakan pakaian sederhana sehari-hari.</p>
+          <p>(5) Dilaksanakan tanpa rukuk dan tanpa sujud.</p>
+        </div>`,
+        question: 'Dari pernyataan-pernyataan tersebut, yang sesuai dengan pelaksanaan salat istiska ditunjukkan oleh nomor ....',
+        options: [
+          '(1), (2), dan (3)',
+          '(1), (2), dan (4)',
+          '(1), (3), dan (4)',
+          '(2), (3), dan (5)'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah karena nomor (2) adalah ciri salat gerhana.',
+          'Salah karena memuat nomor (2).',
+          'Benar! Salat istiska dikerjakan di tanah lapang (1), disertai khutbah (3), dan memakai pakaian sehari-hari yang sederhana (4).',
+          'Salah karena nomor (5) adalah ciri salat jenazah.'
+        ]
+      },
+      {
+        id: 'E28', bab: 4, subbab: 'Subbab B: Melaksanakan Salat Istiska', type: 'pg',
+        indicator: 'Disajikan pertanyaan mengenai tujuan amalan istigfar, sedekah, dan puasa sebelum salat istiska, peserta didik dapat menentukan hikmah spiritualnya.',
+        theory: 'Sebelum melaksanakan salat istiska, umat Islam dianjurkan berpuasa 3 hari, bersedekah, dan memperbanyak istigfar untuk menyucikan hati dari dosa yang menjadi penghalang turunnya rahmat Allah.',
+        question: 'Tujuan memperbanyak istigfar, bersedekah, dan berpuasa tiga hari sebelum melaksanakan salat istiska yaitu ....',
+        options: [
+          'agar hujan lebat tidak turun ke wilayah desa',
+          'untuk menyucikan hati, bertobat, dan mengharap rahmat Allah Swt.',
+          'karena puasa tiga hari merupakan rukun sahnya salat istiska',
+          'supaya masyarakat tidak mengonsumsi persediaan air'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah. Salat istiska justru memohon agar Allah menurunkan hujan yang membawa berkah.',
+          'Benar! Istigfar, sedekah, dan puasa bertujuan membersihkan hati, memohon ampunan dosa, dan mendekatkan diri kepada Allah agar doa dikabulkan.',
+          'Salah. Amalan tersebut adalah sunah pengiring yang sangat dianjurkan, bukan rukun salat.',
+          'Salah. Tujuannya adalah pendekatan spiritual (taqarrub) kepada Allah.'
+        ]
+      },
+      {
+        id: 'E29', bab: 4, subbab: 'Subbab C: Melaksanakan Salat Jenazah', type: 'pg',
+        indicator: 'Disajikan kutipan doa "Allāhumma lā taḥrimnā ajrahu wa lā taftinnā ba‘dahu wagfir lanā wa lahu", peserta didik dapat menentukan waktu pembacaannya (setelah takbir keempat).',
+        theory: 'Setelah takbir keempat pada salat jenazah sebelum salam, dibaca doa: <em>Allāhumma lā taḥrimnā ajrahu wa lā taftinnā ba‘dahu wagfir lanā wa lahu</em>.',
+        stimulus: `<div class="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-center">
+          <p class="arab-text text-xl sm:text-2xl text-slate-900 font-bold">اللَّهُمَّ لَا تَحْرِمْنَا أَجْرَهُ وَلَا تَفْتِنَّا بَعْدَهُ وَاغْفِرْ لَنَا وَلَهُ</p>
+        </div>`,
+        question: 'Doa tersebut dibaca dalam rangkaian salat jenazah pada waktu ....',
+        options: [
+          'setelah takbir pertama',
+          'setelah takbir kedua',
+          'setelah takbir ketiga',
+          'setelah takbir keempat sebelum salam'
+        ],
+        correct: 3,
+        explanations: [
+          'Salah. Takbir pertama diikuti membaca Surah al-Fātiḥah.',
+          'Salah. Takbir kedua diikuti membaca salawat Nabi.',
+          'Salah. Takbir ketiga diikuti membaca doa Allāhummagfir lahu...',
+          'Benar! Doa tersebut dibaca setelah takbir keempat sebelum mengucapkan salam.'
+        ]
+      },
+      {
+        id: 'E30', bab: 4, subbab: 'Subbab C: Melaksanakan Salat Jenazah', type: 'pg',
+        indicator: 'Disajikan teks bacaan lengkap "Adab Takziah", peserta didik dapat menentukan pernyataan yang benar mengenai jamuan makan bagi keluarga yang berkabung.',
+        theory: 'Dalam adab takziah, tetangga dan kerabat disunahkan membuatkan makanan untuk keluarga jenazah (<em>ahlul muṣībah</em>). Sebaliknya, keluarga jenazah tidak dibenarkan dipaksa membuat jamuan besar karena akan menambah beban musibah mereka.',
+        stimulus: `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1">
+          <p class="font-bold text-slate-800">Kutipan Bacaan Adab Takziah:</p>
+          <p>"Tetangga atau keluarga sebaiknya membantu menyiapkan makanan untuk keluarga yang terkena musibah. Hal ini disebabkan mereka telah sibuk dengan musibah yang menimpanya. Selain itu, keluarga jenazah tidak dibenarkan membuat makanan untuk orang yang datang, jika akan menambah beban musibah mereka, sebab menyerupai perbuatan orang jahiliah."</p>
+        </div>`,
+        question: 'Berdasarkan bacaan adab takziah tersebut, sikap yang tepat terkait konsumsi saat takziah adalah ....',
+        options: [
+          'keluarga yang berduka wajib menjamu seluruh pelayat dengan makanan mewah',
+          'tetangga dan kerabat sebaiknya membantu menyiapkan makanan bagi keluarga jenazah',
+          'pelayat diperbolehkan bersenda gurau dan bermain kartu sambil menunggu pemakaman',
+          'takziah hanya dianjurkan bagi keluarga yang memiliki status ekonomi tinggi'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah. Justru membebani keluarga yang berduka tidak dibenarkan dalam adab Islam.',
+          'Benar! Sesuai anjuran Nabi saw. (HR. Abu Dawud), tetangga dianjurkan menyiapkan makanan bagi keluarga yang tertimpa musibah.',
+          'Salah. Saat takziah harus menjaga kesopanan dan menghindari senda gurau berlebihan.',
+          'Salah. Takziah dilakukan kepada siapa saja yang tertimpa musibah.'
+        ]
+      },
+      {
+        id: 'E31', bab: 4, subbab: 'Subbab C: Melaksanakan Salat Jenazah', type: 'pg',
+        indicator: 'Disajikan empat pernyataan tata cara pelaksanaan salat jenazah, peserta didik dapat mengidentifikasi adab yang benar saat bertakziah.',
+        theory: 'Adab takziah: menghibur dan menguatkan kesabaran keluarga duka, berbicara santun, mendoakan jenazah, serta ikut menyalatkan dan mengantarkannya ke pemakaman.',
+        question: 'Pernyataan yang benar mengenai adab saat takziah ke rumah keluarga yang berduka yaitu ....',
+        options: [
+          'mendesak keluarga untuk menceritakan kronologi kematian secara berulang',
+          'mengungkit-ungkit kesalahan almarhum semasa hidup di hadapan pelayat',
+          'berfoto ceria bersama teman lama di ruang jenazah',
+          'menghibur, mendoakan almarhum, dan membantu meringankan beban keluarga duka'
+        ],
+        correct: 3,
+        explanations: [
+          'Salah. Hal tersebut dapat menambah kesedihan ahli waris.',
+          'Salah. Islam memerintahkan menyebut kebaikan orang yang telah wafat.',
+          'Salah. Tidak sesuai dengan suasana empati dan duka cita.',
+          'Benar! Menghibur ahli waris dan mendoakan jenazah adalah inti adab takziah.'
+        ]
+      },
+      {
+        id: 'E32', bab: 4, subbab: 'Subbab D: Hikmah Salat Gerhana, Istiska, dan Jenazah', type: 'pg',
+        indicator: 'Disajikan narasi tradisi pelaksanaan salat jenazah dan takziah di masyarakat Indonesia, peserta didik dapat menentukan nilai kepedulian sosial yang terkandung di dalamnya.',
+        theory: 'Pelaksanaan salat jenazah dan takziah menumbuhkan rasa empati, solidaritas, dan <strong>gotong royong</strong> dalam masyarakat Indonesia.',
+        question: 'Di dalam pelaksanaan salat jenazah dan takziah terdapat nilai kepedulian yang melekat menjadi tradisi masyarakat Indonesia, yaitu ....',
+        options: [
+          'individualisme',
+          'gotong royong dan solidaritas sosial',
+          'persaingan status sosial',
+          'sikap acuh tak acuh'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah. Salat jenazah justru menghilangkan sikap individualistis.',
+          'Benar! Masyarakat saling bergotong royong mengurus pemakaman dan membantu keluarga yang berduka.',
+          'Salah. Di hadapan kematian, semua manusia setara.',
+          'Salah. Takziah adalah wujud empati tinggi terhadap sesama.'
+        ]
+      },
+
+      // ==================== BAB 5 VARIASI (33-40) ====================
+      {
+        id: 'E33', bab: 5, subbab: 'Subbab A: Mengenal Daulah Abbasiyah di Bagdad', type: 'pg',
+        indicator: 'Disajikan pertanyaan mengenai masa puncak kejayaan Daulah Abbasiyah, peserta didik dapat menentukan nama khalifah pada era keemasan tersebut (Harun ar-Rasyid).',
+        theory: 'Puncak era keemasan (<em>The Golden Age of Islam</em>) Daulah Abbasiyah dicapai pada masa pemerintahan Khalifah <strong>Harun ar-Rasyid</strong> (786–809 M) dan putranya <strong>al-Ma\'mun</strong> (813–833 M).',
+        question: 'Era puncak keemasan Daulah Abbasiyah dalam bidang ilmu pengetahuan, kesejahteraan ekonomi, dan peradaban terjadi pada masa kekhalifahan ....',
+        options: [
+          'al-Mutawakkil',
+          'Harun ar-Rasyid dan al-Ma\'mun',
+          'al-Musta\'shim',
+          'al-Mu\'tashim'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah. Pada masa al-Mutawakkil mulai terjadi pembatasan ilmu pengetahuan.',
+          'Benar! Harun ar-Rasyid dan al-Ma\'mun membawa Bagdad menjadi pusat peradaban dunia yang makmur dan maju.',
+          'Salah. Al-Musta\'shim adalah khalifah terakhir Abbasiyah di Bagdad saat serangan Mongol 1258 M.',
+          'Salah. Puncak keemasan tercatat pada era Harun ar-Rasyid dan al-Ma\'mun.'
+        ]
+      },
+      {
+        id: 'E34', bab: 5, subbab: 'Subbab B: Kejayaan Islam pada Masa Daulah Abbasiyah', type: 'pg',
+        indicator: 'Disajikan pertanyaan mengenai perkembangan awal Bait al-Hikmah, peserta didik dapat menjelaskan perubahan fungsinya dari masa Harun ar-Rasyid ke masa al-Ma\'mun.',
+        theory: 'Pada masa Harun ar-Rasyid, Bait al-Hikmah didirikan sebagai <strong>perpustakaan pribadi</strong> (<em>Khizanat al-Hikmah</em>). Pada masa al-Ma\'mun, lembaga ini dikembangkan menjadi <strong>biro penerjemahan buku</strong>, observatorium, dan akademi riset.',
+        question: 'Bait al-Hikmah pada awalnya didirikan sebagai perpustakaan pribadi oleh Khalifah Harun ar-Rasyid. Namun, pada masa Khalifah al-Ma\'mun, Bait al-Hikmah dikembangkan menjadi ....',
+        options: [
+          'masjid agung pusat pemerintahan',
+          'istana pribadi keluarga khalifah',
+          'biro penerjemahan buku dan pusat riset ilmu pengetahuan',
+          'benteng pertahanan militer di perbatasan'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Masjid utama adalah Masjid Jāmi\' al-Manṣūr.',
+          'Salah. Istana khalifah di antaranya Istana al-Khuld dan Istana Hasyimiyah.',
+          'Benar! Al-Ma\'mun memperluas fungsi Bait al-Hikmah menjadi pusat penerjemahan karya ilmu pengetahuan dan lembaga riset.',
+          'Salah. Bait al-Hikmah adalah pusat keilmuan dan literasi.'
+        ]
+      },
+      {
+        id: 'E35', bab: 5, subbab: 'Subbab B: Kejayaan Islam pada Masa Daulah Abbasiyah', type: 'pg',
+        indicator: 'Disajikan pertanyaan mengenai penerjemah yang dipercaya di Bait al-Hikmah, peserta didik dapat menentukan nama tokoh penerjemah terkenal (Hunain bin Ishaq).',
+        theory: 'Penerjemah terkemuka yang bekerja di Bait al-Hikmah pada masa Daulah Abbasiyah antara lain <strong>Hunain bin Ishaq</strong> (menerjemahkan karya kedokteran Galen dan filsafat Yunani) serta <strong>Tsabit bin Qurrah</strong>.',
+        question: 'Berikut ini merupakan salah satu tokoh penerjemah terkemuka yang dipercaya oleh khalifah untuk memimpin penerjemahan buku di Bait al-Hikmah adalah ....',
+        options: [
+          'Tsabit bin Qais',
+          'Hunain bin Ishaq',
+          'Abu Hurairah',
+          'Ibnu Battutah'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah. Tsabit bin Qais adalah sahabat Nabi dari kalangan Ansar.',
+          'Benar! Hunain bin Ishaq dijuluki "Syaikh al-Mutarjimin" (Guru para penerjemah) di Bait al-Hikmah.',
+          'Salah. Abu Hurairah adalah sahabat Nabi perawi hadis.',
+          'Salah. Ibnu Battutah adalah penjelajah muslim abad ke-14 M.'
+        ]
+      },
+      {
+        id: 'E36', bab: 5, subbab: 'Subbab B: Kejayaan Islam pada Masa Daulah Abbasiyah', type: 'pg',
+        indicator: 'Disajikan nama tokoh ilmuwan muslim Al-Gazali, peserta didik dapat menentukan bidang keahlian utamanya (tasawuf).',
+        theory: 'Imam <strong>Al-Gazali</strong> (bergelar <em>Hujjatul Islam</em>) adalah ulama dan pemikir besar pada era Abbasiyah yang ahli dalam bidang <strong>tasawuf</strong>, akhlak, dan filsafat Islam dengan karya monumental <em>Iḥyā\' ‘Ulūmiddīn</em>.',
+        question: 'Imam Al-Gazali adalah salah satu ilmuwan dan ulama besar pada masa Daulah Abbasiyah yang sangat terkenal dalam bidang ....',
+        options: [
+          'kedokteran bedah',
+          'astronomi modern',
+          'tasawuf dan akhlak',
+          'ilmu kimia murni'
+        ],
+        correct: 2,
+        explanations: [
+          'Salah. Tokoh kedokteran adalah Ibnu Sina dan Ar-Razi.',
+          'Salah. Tokoh astronomi adalah Al-Battani.',
+          'Benar! Al-Gazali adalah tokoh utama dalam bidang tasawuf melalui kitab Ihya Ulumuddin.',
+          'Salah. Tokoh ilmu kimia adalah Jabir bin Hayyan.'
+        ]
+      },
+      {
+        id: 'E37', bab: 5, subbab: 'Subbab B: Kejayaan Islam pada Masa Daulah Abbasiyah', type: 'pg',
+        indicator: 'Disajikan pertanyaan mengenai bukti kemajuan seni rupa/industri pada masa Abbasiyah, peserta didik dapat menentukan contoh hasil seni industri (guci, vas, cangkir, dan piring).',
+        theory: 'Seni industri pada masa Daulah Abbasiyah berkembang pesat, meliputi pembuatan keramik berlapis glasir, guci, vas bunga, cangkir, piring berukir kaligrafi, kain tenun, dan permadani.',
+        question: 'Berikut contoh hasil karya seni industri yang berkembang pesat pada masa kekhalifahan Daulah Abbasiyah adalah ....',
+        options: [
+          'seni mural pada dinding istana',
+          'seni guci, vas, cangkir, dan piring keramik',
+          'seni pahat patung raksasa di alun-alun',
+          'seni lukis potret manusia di masjid'
+        ],
+        correct: 1,
+        explanations: [
+          'Salah. Mural termasuk kategori seni lukis dinding.',
+          'Benar! Pembuatan guci, vas, cangkir, piring keramik, dan permadani adalah contoh seni industri yang bernilai tinggi.',
+          'Salah. Seni patung tidak berkembang karena tidak selaras dengan napas Islam.',
+          'Salah. Tidak ada lukisan potret makhluk bernyawa di masjid.'
+        ]
+      },
+      {
+        id: 'E38', bab: 5, subbab: 'Subbab B: Kejayaan Islam pada Masa Daulah Abbasiyah', type: 'pg',
+        indicator: 'Disajikan informasi mengenai pencapaian arsitektur pada masa Khalifah al-Mansur, peserta didik dapat mengidentifikasi bangunan monumental di Bagdad.',
+        theory: 'Pencapaian arsitektur Khalifah Abu Ja\'far al-Mansur antara lain perencanaan Kota Bundar Bagdad dan pembangunan <strong>Masjid Jāmi\' al-Manṣūr</strong> di pusat kota.',
+        question: 'Salah satu pencapaian Daulah Abbasiyah di bidang arsitektur pada masa Khalifah Abu Ja\'far al-Mansur adalah ....',
+        options: [
+          'pembangunan Masjid Jāmi\' al-Manṣūr di pusat Kota Bagdad',
+          'pembangunan Istana Alhambra di Granada Spanyol',
+          'pembangunan Taj Mahal di Agra India',
+          'pembangunan Masjid Nabawi di Madinah'
+        ],
+        correct: 0,
+        explanations: [
+          'Benar! Masjid Jāmi\' al-Manṣūr dibangun di jantung Kota Bundar Bagdad pada masa Khalifah al-Mansur.',
+          'Salah. Alhambra adalah peninggalan Daulah Bani Ahmar di Andalusia (Spanyol).',
+          'Salah. Taj Mahal adalah peninggalan Daulah Mughal di India.',
+          'Salah. Masjid Nabawi dibangun oleh Rasulullah saw. di Madinah.'
+        ]
+      },
+      {
+        id: 'E39', bab: 5, subbab: 'Subbab A: Mengenal Daulah Abbasiyah di Bagdad', type: 'pg',
+        indicator: 'Disajikan informasi luas wilayah kekuasaan Daulah Abbasiyah pada masa Harun ar-Rasyid hingga perbatasan India Timur, peserta didik dapat menentukan wilayah yang termasuk kekuasaan Abbasiyah.',
+        theory: 'Pada masa Harun ar-Rasyid, wilayah Daulah Abbasiyah membentang luas dari Afrika Utara, Mesir, Syam, Jazirah Arabia, Irak, <strong>Iran (Persia)</strong>, hingga perbatasan India Timur.',
+        question: 'Pada era Khalifah Harun ar-Rasyid, wilayah Daulah Abbasiyah membentang sangat luas sampai perbatasan India Timur, di antaranya meliputi wilayah negara modern ....',
+        options: [
+          'Iran (Persia)',
+          'Jepang',
+          'Australia',
+          'Brasil'
+        ],
+        correct: 0,
+        explanations: [
+          'Benar! Iran (Persia) merupakan wilayah jantung kekuasaan Daulah Abbasiyah di sebelah timur Bagdad.',
+          'Salah. Jepang tidak pernah masuk wilayah kekhalifahan Abbasiyah.',
+          'Salah. Benua Australia berada di luar jangkauan kekuasaan Abbasiyah.',
+          'Salah. Amerika Selatan berada di luar jangkauan.'
+        ]
+      },
+      {
+        id: 'E40', bab: 5, subbab: 'Subbab C: Hikmah Mempelajari Sejarah Daulah Abbasiyah', type: 'pg',
+        indicator: 'Disajikan pertanyaan refleksi sejarah peradaban Abbasiyah, peserta didik dapat menentukan inspirasi ayat Al-Qur\'an (QS. al-\'Alaq [96]: 1–5) di balik semangat literasi umat Islam.',
+        theory: 'Semangat membaca, menulis, dan meneliti yang mengantarkan Daulah Abbasiyah ke puncak kejayaan terinspirasi langsung oleh wahyu pertama Al-Qur\'an, yaitu <strong>QS. al-‘Alaq (96): 1–5</strong> (perintah <em>Iqra\'</em> — bacalah).',
+        question: 'Apa yang dilakukan oleh Daulah Abbasiyah beserta para penduduknya dalam memajukan budaya literasi dan ilmu pengetahuan sesungguhnya terinspirasi oleh firman Allah Swt., yaitu ....',
+        options: [
+          'QS. al-‘Alaq (96): 1–5',
+          'QS. an-Nās (114): 1–6',
+          'QS. al-Falaq (113): 1–5',
+          'QS. al-Ikhlāṣ (112): 1–4'
+        ],
+        correct: 0,
+        explanations: [
+          'Benar! QS. al-‘Alaq (96): 1–5 dimulai dengan perintah "Iqra\'" (Bacalah) dan menyebut pena sebagai sarana mengajarkan ilmu kepada manusia.',
+          'Salah. QS. an-Nās berisi permohonan perlindungan dari kejahatan bisikan setan.',
+          'Salah. QS. al-Falaq berisi permohonan perlindungan dari kejahatan makhluk.',
+          'Salah. QS. al-Ikhlāṣ menegaskan kemurnian tauhid keesaan Allah Swt.'
+        ]
+      },
+
+      // ==================== ISIAN SINGKAT VARIASI (41-45: 1 PER BAB) ====================
+      {
+        id: 'E41', bab: 1, subbab: 'Subbab A: Membaca & Memahami Isi Kandungan Al-Qur\'an', type: 'isian',
+        indicator: 'Disajikan lafal "وَسَخَّرَ لَكُمْ" dalam QS. Ibrāhīm (14): 32, peserta didik dapat menuliskan arti lafal tersebut ("menundukkan").',
+        theory: 'Kata <em>sakhkhara</em> (سَخَّرَ) bermakna <strong>menundukkan</strong> atau memudahkan pemanfaatannya bagi manusia.',
+        question: 'Dalam QS. Ibrāhīm (14): 32 terdapat lafal "وَسَخَّرَ لَكُمْ" yang artinya "dan Dia telah ... bagimu".',
+        placeholder: 'Ketik satu kata yang tepat...',
+        acceptedAnswers: ['menundukkan', 'tundukkan', 'menjinakkan'],
+        modelAnswer: 'menundukkan',
+        explanation: 'Lafal "وَسَخَّرَ لَكُمْ" artinya "dan Dia telah <strong>menundukkan</strong> bagimu" (kapal-kapal dan sungai-sungai agar bermanfaat bagi manusia).'
+      },
+      {
+        id: 'E42', bab: 2, subbab: 'Subbab A: Iman kepada Kitab-Kitab Allah Swt.', type: 'isian',
+        indicator: 'Disajikan informasi hukum mengimani kitab-kitab Allah sebagai rukun iman ketiga, peserta didik dapat menuliskan hukumnya ("wajib").',
+        theory: 'Beriman kepada kitab-kitab Allah merupakan rukun iman yang ketiga, sehingga hukumnya adalah <strong>wajib</strong> (fardu ain) bagi setiap muslim.',
+        question: 'Beriman kepada kitab-kitab Allah Swt. merupakan rukun iman yang ketiga. Oleh karena itu, hukum mengimani kitab-kitab Allah Swt. bagi setiap muslim adalah ....',
+        placeholder: 'Ketik hukumnya...',
+        acceptedAnswers: ['wajib', 'fardu', 'fardhu', 'wajib ain', 'fardu ain'],
+        modelAnswer: 'wajib',
+        explanation: 'Mengimani seluruh kitab suci yang diturunkan Allah Swt. hukumnya <strong>wajib</strong> bagi setiap orang yang beriman.'
+      },
+      {
+        id: 'E43', bab: 3, subbab: 'Subbab B: Berperilaku Jujur dalam Kehidupan Sehari-hari', type: 'isian',
+        indicator: 'Disajikan istilah bahasa Arab untuk sifat jujur (siddiq), peserta didik dapat menuliskan arti kata siddiq ("benar" atau "jujur").',
+        theory: 'Kata jujur dalam bahasa Arab berasal dari kata <strong>ṣiddīq</strong> (صِدِّيق) yang berarti <strong>benar</strong> atau jujur (kesesuaian antara ucapan dan kenyataan).',
+        question: 'Kata jujur dalam ajaran akhlak Islam berasal dari istilah bahasa Arab <em>ṣiddīq</em> yang artinya ....',
+        placeholder: 'Ketik artinya...',
+        acceptedAnswers: ['benar', 'jujur', 'benar dan jujur', 'lurus'],
+        modelAnswer: 'benar (atau jujur)',
+        explanation: 'Kata <em>ṣiddīq</em> artinya <strong>benar</strong> atau <strong>jujur</strong>, yaitu kesesuaian antara hati, perkataan, perbuatan, dan fakta nyata.'
+      },
+      {
+        id: 'E44', bab: 4, subbab: 'Subbab C: Melaksanakan Salat Jenazah', type: 'isian',
+        indicator: 'Disajikan penjelasan hukum menyalatkan jenazah bagi masyarakat muslim di suatu wilayah, peserta didik dapat menuliskan istilah "fardu kifayah".',
+        theory: 'Hukum mengurus jenazah (memandikan, mengafani, menyalatkan, dan menguburkan) adalah <strong>fardu kifayah</strong>: kewajiban kolektif yang gugur apabila sudah dikerjakan oleh sebagian muslim.',
+        question: 'Hukum melaksanakan salat jenazah bagi umat Islam di suatu wilayah yang apabila sudah dikerjakan oleh sebagian muslim maka gugurlah kewajiban bagi yang lain disebut ....',
+        placeholder: 'Ketik hukum fikihnya...',
+        acceptedAnswers: ['fardu kifayah', 'fardhu kifayah', 'fardukifayah'],
+        modelAnswer: 'fardu kifayah',
+        explanation: 'Salat jenazah hukumnya <strong>fardu kifayah</strong>, artinya wajib secara kolektif namun gugur dosanya jika sebagian warga muslim telah melaksanakannya.'
+      },
+      {
+        id: 'E45', bab: 5, subbab: 'Subbab B: Kejayaan Islam pada Masa Daulah Abbasiyah', type: 'isian',
+        indicator: 'Disajikan informasi mengenai kawasan elit bundar di pusat Kota Bagdad yang berarti Rumah Surga, peserta didik dapat menuliskan nama kawasan "al-Khuld".',
+        theory: 'Di pusat Kota Bundar Bagdad dibangun istana megah dan kawasan indah yang dinamakan Istana <strong>al-Khuld</strong> (الْخُلْد) yang bermakna Rumah Keabadian / Surga.',
+        question: 'Kawasan indah dengan tata kota bundar di Bagdad pada masa Daulah Abbasiyah yang berarti "Rumah Surga / Keabadian" bernama kawasan ....',
+        placeholder: 'Ketik nama kawasannya...',
+        acceptedAnswers: ['al-khuld', 'alkhuld', 'al khuld', 'istana al-khuld'],
+        modelAnswer: 'al-Khuld',
+        explanation: 'Kawasan dan istana megah di Bagdad yang berarti Rumah Surga/Keabadian bernama <strong>al-Khuld</strong>.'
+      },
+
+      // ==================== URAIAN / ESAI VARIASI (46-50: 1 PER BAB) ====================
+      {
+        id: 'E46', bab: 1, subbab: 'Subbab A: Membaca & Memahami Isi Kandungan Al-Qur\'an', type: 'esai',
+        indicator: 'Disajikan pertanyaan analisis mengenai dampak eksploitasi tambang, peserta didik dapat menyebutkan tiga dampak negatif penambangan sumber daya alam yang tidak terkontrol.',
+        theory: 'Eksploitasi sumber daya alam tanpa reklamasi merusak struktur tanah, mencemari air sungai, memicu banjir bandang/longsor, dan merampas hak generasi mendatang.',
+        question: 'Penambangan sumber daya alam yang dilakukan secara serakah dan tidak terkontrol berpotensi merusak lingkungan. Sebutkan dan jelaskan tiga dampak negatif dari penambangan yang tidak terkontrol tersebut!',
+        modelAnswer: '1) Kerusakan bentang alam dan kesuburan tanah akibat penggalian lubang tambang terbuka tanpa reklamasi. 2) Pencemaran aliran sungai dan sumber air warga oleh limbah kimia tambang sehingga membahayakan kesehatan dan ekosistem ikan. 3) Meningkatnya risiko bencana alam seperti tanah longsor dan banjir bandang karena hilangnya tutupan hutan di area pertambangan.',
+        rubric: [
+          'Menyebutkan kerusakan struktur/kesuburan tanah atau lubang bekas tambang yang tidak direklamasi',
+          'Menyebutkan pencemaran air sungai/tanah akibat limbah pertambangan',
+          'Menyebutkan meningkatnya bencana banjir/tanah longsor serta menipisnya cadangan sumber daya alam'
+        ]
+      },
+      {
+        id: 'E47', bab: 2, subbab: 'Subbab C: Menjalin Hubungan Baik dengan Umat Beragama Lain', type: 'esai',
+        indicator: 'Disajikan pertanyaan mengenai penerapan toleransi di lingkungan sekolah dan masyarakat, peserta didik dapat menyebutkan tiga cara membangun hubungan baik dengan umat beragama lain.',
+        theory: 'Kerukunan antarumat beragama dibangun melalui sikap saling menghormati ibadah, berteman tanpa diskriminasi, dan bekerja sama dalam kegiatan sosial kemasyarakatan.',
+        question: 'Sebagai pelajar muslim yang bertakwa dan mencintai Al-Qur\'an, sebutkan tiga cara nyata yang dapat kamu lakukan untuk membangun hubungan baik dengan teman yang berbeda agama!',
+        modelAnswer: '1) Menghormati dan menghargai keyakinan serta ibadah mereka dengan tidak mengejek atau mengganggu saat mereka sedang berdoa/beribadah. 2) Berteman dan bergaul dengan tulus tanpa membeda-bedakan latar belakang suku maupun agama. 3) Bekerja sama dengan baik dalam kegiatan sosial, belajar kelompok, kerja bakti lingkungan, serta mengharumkan nama sekolah.',
+        rubric: [
+          'Menghormati dan tidak mengganggu atau mengejek saat teman berbeda agama beribadah',
+          'Berteman secara adil tanpa membeda-bedakan agama/suku',
+          'Mau bekerja sama dalam kegiatan sosial, sekolah, atau kemasyarakatan (muamalah)'
+        ]
+      },
+      {
+        id: 'E48', bab: 3, subbab: 'Subbab B: Berperilaku Jujur dalam Kehidupan Sehari-hari', type: 'esai',
+        indicator: 'Disajikan pertanyaan kontekstual mengenai era digital, peserta didik dapat menyebutkan tiga contoh penerapan sikap jujur saat menggunakan media sosial.',
+        theory: 'Kejujuran di era digital meliputi tidak menyebarkan berita hoaks, menggunakan identitas yang benar, tidak melakukan plagiarisme, dan tidak memanipulasi informasi.',
+        question: 'Di era digital saat ini, kejujuran sangat diuji di dunia maya. Sebutkan tiga contoh penerapan sikap jujur saat menggunakan media sosial!',
+        modelAnswer: '1) Tidak menyebarkan berita bohong (hoaks) dengan selalu mengecek kebenaran sumber informasi (tabayyun) sebelum membagikannya. 2) Tidak memalsukan identitas diri atau menipu orang lain dalam transaksi jual beli online. 3) Mencantumkan sumber asli karya tulisan, gambar, atau video orang lain dan tidak melakukan plagiarisme.',
+        rubric: [
+          'Tidak menyebarkan berita bohong/hoaks dan melakukan tabayyun (cek fakta) sebelum berbagi',
+          'Tidak memalsukan identitas atau menipu dalam transaksi daring',
+          'Menghargai hak cipta dengan mencantumkan sumber asli (tidak plagiat)'
+        ]
+      },
+      {
+        id: 'E49', bab: 4, subbab: 'Subbab C: Melaksanakan Salat Jenazah', type: 'esai',
+        indicator: 'Disajikan pertanyaan prosedural fikih ibadah, peserta didik dapat menjelaskan urutan tata cara pelaksanaan salat jenazah dari niat hingga salam.',
+        theory: 'Salat jenazah dikerjakan dengan berdiri (bagi yang mampu), 4 kali takbir tanpa rukuk dan sujud, dengan bacaan berbeda di setiap takbir lalu ditutup salam.',
+        question: 'Jelaskan secara urut dan jelas tata cara pelaksanaan salat jenazah mulai dari niat hingga salam!',
+        modelAnswer: '1) Berdiri menghadap kiblat dan berniat salat jenazah karena Allah Ta\'ala. 2) Takbiratul ihram (takbir pertama), lalu membaca Surah al-Fātiḥah. 3) Takbir kedua, lalu membaca salawat kepada Nabi Muhammad saw. 4) Takbir ketiga, lalu membaca doa khusus memohonkan ampunan bagi jenazah (Allāhummagfir lahu...). 5) Takbir keempat, lalu membaca doa penutup (Allāhumma lā taḥrimnā ajrahu...). 6) Mengucapkan salam ke kanan dan ke kiri.',
+        rubric: [
+          'Menyebutkan berdiri menghadap kiblat, niat, serta pelaksanaan tanpa rukuk dan sujud',
+          'Menjelaskan bacaan takbir ke-1 (Al-Fatihah) dan takbir ke-2 (Salawat Nabi)',
+          'Menjelaskan bacaan takbir ke-3 (Doa jenazah), takbir ke-4 (Doa penutup), dan salam'
+        ]
+      },
+      {
+        id: 'E50', bab: 5, subbab: 'Subbab A: Mengenal Daulah Abbasiyah di Bagdad', type: 'esai',
+        indicator: 'Disajikan pertanyaan evaluasi sejarah Islam, peserta didik dapat menjelaskan tiga faktor penyebab kemunduran dan keruntuhan Daulah Abbasiyah.',
+        theory: 'Kemunduran Daulah Abbasiyah dipicu oleh konflik internal perebutan kekuasaan, disintegrasi wilayah, menurunnya tradisi ilmiah, serta serangan besar bangsa Mongol tahun 1258 M.',
+        question: 'Sebutkan dan jelaskan tiga faktor penyebab kemunduran dan keruntuhan Daulah Abbasiyah pada tahun 1258 M!',
+        modelAnswer: '1) Konflik internal dan perebutan kekuasaan di kalangan keluarga istana yang melemahkan stabilitas pemerintahan pusat. 2) Disintegrasi wilayah, yaitu banyaknya provinsi atau dinasti kecil yang memisahkan diri dan memerdekakan diri dari Bagdad. 3) Serangan dahsyat tentara Mongol yang dipimpin oleh Hulagu Khan pada tahun 1258 M yang menghancurkan Kota Bagdad dan membakar perpustakaan Bait al-Hikmah.',
+        rubric: [
+          'Faktor internal: konflik saudara/perebutan kekuasaan di lingkungan istana',
+          'Faktor disintegrasi: banyak wilayah provinsi yang memerdekakan diri dari kekuasaan pusat',
+          'Faktor eksternal: serangan tentara Mongol (Hulagu Khan) tahun 1258 M yang menghancurkan Bagdad dan Bait al-Hikmah'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 4. APPLICATION STATE & LOCALSTORAGE MANAGEMENT
+    // =========================================================================
+    const STORAGE_KEY = 'pai_viii_asas_state_v1';
+    const API_KEY_STORAGE = 'pai_viii_gemini_api_key';
+    const DEFAULT_GEMINI_API_KEY = "AQ.Ab8RN6L8F8aXxBf1oYJeC706I5jgMajhJ3hW6Ily0tOwjzXwCw";
+
+    let appState = {
+      mode: 'practice', // 'practice' | 'exam'
+// ... existing code ... -->
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Gagal menyimpan state ke localStorage:', e);
+      }
+    }
+
+    function ensureDefaultApiKeyInitialized() {
+      const saved = (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+      const defaultClean = (DEFAULT_GEMINI_API_KEY || '').trim();
+      if (!saved && defaultClean) {
+        localStorage.setItem(API_KEY_STORAGE, defaultClean);
+      }
+    }
+
+    function getStoredApiKey() {
+      const saved = (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+      return saved || (DEFAULT_GEMINI_API_KEY || '').trim();
+    }
+
+    function updateApiStatusDot() {
+      const dot = document.getElementById('api-status-dot');
+      if (!dot) return;
+      const key = getStoredApiKey();
+      if (key) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+      }
+    }
+// ... existing code ... -->
+    function saveApiKey() {
+      const input = document.getElementById('api-key-input');
+      const cleaned = input.value.trim();
+      const defaultClean = (DEFAULT_GEMINI_API_KEY || '').trim();
+      if (cleaned) {
+        localStorage.setItem(API_KEY_STORAGE, cleaned);
+        input.value = cleaned;
+        showToast('Gemini API Key berhasil disimpan di browser Anda.', 'success');
+      } else {
+        localStorage.setItem(API_KEY_STORAGE, defaultClean);
+        input.value = defaultClean;
+        showToast('Menggunakan kembali Default Gemini API Key bawaan.', 'info');
+      }
+      verifiedWorkingModel = null;
+      updateApiStatusDot();
+      closeApiModal();
+      renderCurrentQuestion();
+    }
+
+    function resetToDefaultApiKey() {
+      const defaultClean = (DEFAULT_GEMINI_API_KEY || '').trim();
+      localStorage.setItem(API_KEY_STORAGE, defaultClean);
+      document.getElementById('api-key-input').value = defaultClean;
+      verifiedWorkingModel = null;
+      updateApiStatusDot();
+      showToast('API Key dikembalikan ke kunci bawaan default.', 'success');
+    }
+
+    function openResetModal() {
+// ... existing code ... -->
+    // =========================================================================
+    // 14. INITIALIZATION ON WINDOW LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      ensureDefaultApiKeyInitialized();
+      loadState();
+      updateApiStatusDot();
+      if (appState.mode === 'exam' && !appState.exam.submitted) {
+        startExamTimer();
+      }
+      renderApp();
+    });
+  </script>
+</body>
+</html>
